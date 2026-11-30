@@ -1,0 +1,2162 @@
+[
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "AKCIJE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob prodaji določenih artiklov blagajna samodejno izpiše akcijski kupon. [Admin: Vklopi modul akcij in kuponov; akcije morajo biti nastavljene v šifrantu akcij.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "AVTOMATSKIIZPISRACUNA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ko je celoten znesek računa poravnan s plačili, se račun samodejno izpiše brez dodatnega klika. [Admin: Pospeši zaključevanje računov; pazi pri kombiniranih plačilih.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BARCODENIVO4",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča skeniranje artiklov po črtni kodi iz šifranta Nivo 4. [Admin: Uporabi v kombinaciji z BARCODEPRODAJA=D, kadar so EAN kode vezane na Nivo 4.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BARCODEPRODAJA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča dodajanje artiklov na račun s skeniranjem črtne kode. [Admin: Izključuje se z LOKATORJI=D (ob vklopljenih obeh aplikacija javi napako).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BAZENCENASERIJSKEKARTECENIK",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri prodaji serijske bazenske karte blagajna uporabi ceno iz cenika. [Admin: Nastavi D, kadar cene serijskih kart vzdržujete v ceniku in ne fiksno v bazenskem modulu.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BAZENPRODAJASKPAKET",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča prodajo serijskih bazenskih kart v obliki paketa. [Admin: Vklopi samo na bazenskih blagajnah, ki prodajajo paketne serijske karte.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BOLDNAZIVPODJETJA",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Naziv podjetja v glavi računa se izpiše s krepko pisavo. [Admin: Privzeto D; nastavi N samo, če tiskalnik ne podpira ESC bold kod ali se tekst lomi.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BONIIDDOLZINA",
+    "platforma": "Universal",
+    "privzeto": "število (4)",
+    "tip": "INT",
+    "opis": "Določa, koliko znakov ima številka darilnega bona pri vnosu ali skeniranju. [Admin: Privzeto 4 (pogosto 6); uskladi s formatom tiskanih bonov.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BONIVKBREZ",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko unovči darilni bon brez vnosa varnostne kode. [Admin: Privzeto N; nastavi D samo za interne/stare bone brez varnostne kode.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BONIVKDOLZINA",
+    "platforma": "Universal",
+    "privzeto": "število (6)",
+    "tip": "INT",
+    "opis": "Določa zahtevano število znakov varnostne kode darilnega bona. [Admin: Privzeto 6; uporablja se pri validaciji vnosa varnostne kode bona.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BONIVKMD5",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Blagajna pri vsakem bonu strogo preveri varnostno kodo. [Admin: Vklop MD5 validacije varnostne kode bona (specifika Krka).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "BONNIVO4ID",
+    "platforma": "Universal",
+    "privzeto": "ID artikla (1200130003)",
+    "tip": "INT",
+    "opis": "Določa artikel, ki se samodejno uporabi pri prodaji vrednostnih bonov. [Admin: Vnesi NIVO4_ID artikla za prodajo bonov iz šifranta artiklov.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CENA0CENIK",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "V ceniku se prikažejo tudi artikli, ki imajo nastavljeno ceno 0,00 EUR. [Admin: Privzeto N (artikli s ceno 0 so skriti); nastavi D za brezplačne ali prostocenske artikle.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CENA0DOVOLJENA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko na račun doda artikel s ceno 0,00 EUR. [Admin: Privzeto N; za vnos artiklov brez cene (npr. gratis, pogrinjki) nastavi D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CENA2PREKLOPOFF",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater ne more ročno preklopiti cenika na Ceno 2. [Admin: Nastavi D, kadar želite preprečiti ročno menjavo cenika (npr. pri samodejnem vikend ceniku).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CENA2VIKEND",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob zagonu blagajne ob vikendih (in petkih, če je PETEKWEND=D) se samodejno aktivira Cena 2. [Admin: Uskladi s parametroma PETEKWEND in PRAZNIKI.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CENAPOLNJENJE",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Pri deljeni prodaji pijač upošteva količino polnjenja iz šifranta Nivo 4. [Admin: Privzeto D; nastavi N samo, če se cena ne preračunava po polnjenju.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CENIKLOKALNO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Cenik se naloži hitreje iz lokalnega pomnilnika naprave namesto vsakič s strežnika. [Admin: Priporočeno D na Android napravah; osveževanje ureja CENIKSTDNIOBNOVA.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CENIKSTDNIOBNOVA",
+    "platforma": "Universal",
+    "privzeto": "število dni (3)",
+    "tip": "INT",
+    "opis": "Lokalni cenik na napravi se samodejno posodobi po nastavljenem številu dni. [Admin: Velja pri CENIKLOKALNO=D; privzeto 3 dni (0 ali 1 za pogostejšo osvežitev).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CHECKPINPOTEKEL",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob prijavi blagajna opozori ali zavrne prijavo, če je operaterjev PIN potekel. [Admin: Vklopi politiko veljavnosti PIN-ov natakarjev (specifika Krka).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CRMAKTIVEN",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Prikaže gumba CRM in Delovni nalog na zaslonu plačil ter omogoči povezovanje gosta iz CRM. [Admin: Pri `N` sta skrita oba gumba (`btnCrm` in `btnDelovniNalog`); za HIT obvezno `N`.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CROFISK",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Računi se davčno potrjujejo po pravilih hrvaške fiskalizacije. [Admin: Nastavi D samo za hrvaške poslovne enote (za Slovenijo vedno N).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "CRONAPITNINE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči vnos in prijavo napitnin skladno s hrvaško zakonodajo (gumb Napojnice). [Admin: Deluje v kombinaciji s CROFISK=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DATUMNAZAJDNI",
+    "platforma": "Universal",
+    "privzeto": "število dni (3)",
+    "tip": "INT",
+    "opis": "Seznam izpisanih računov privzeto prikaže račune za toliko dni nazaj. [Admin: Privzeto 3 dni; manjše število pospeši nalaganje seznama računov.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DAVKIFISKALMETODA",
+    "platforma": "Universal",
+    "privzeto": "0 ali 1 (0)",
+    "tip": "INT",
+    "opis": "Brez neposrednega vpliva na delo operaterja (ozadje izračuna DDV na računu). [Admin: Privzeto 0; nastavi 1 samo po navodilu ROS za specifičen izračun davčnih osnov.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DEBUGL0",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: RosKasa Android: osnovni nivo beleženja v kronologijo (privzeto D).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DEBUGL1",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vklopi začasno pri diagnostiki napak prijave, ukazov in kronologije.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DEBUGL2",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja (lahko rahlo upočasni delovanje). [Admin: Samo za diagnostiko; po končani analizi nastavi nazaj na N.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DEBUGL3",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja (povečan zapis v kronologijo). [Admin: Samo za razvojno diagnostiko; v produkciji naj bo N.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DNCENIK",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča izbiro delovnega naloga, za katerega velja poseben cenik. [Admin: Vklopi samo, če uporabljate ločene cenike za dogodke/delovne naloge.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DPO_VR1",
+    "platforma": "Universal",
+    "privzeto": "besedilo / davčna št.",
+    "tip": "STRING",
+    "opis": "Na dnu računa se izpiše 1. vrstica podatkov druge pravne osebe (izdaja v tujem imenu). [Admin: Vnesi naziv ali davčno št. druge pravne osebe (podprto DPO_VR1 do DPO_VR6).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DPO_VR2",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Na dnu računa se izpiše 2. vrstica podatkov druge pravne osebe. [Admin: Dodatna tekstovna vrstica za izpis DPO na računu.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DPO_VR3",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Na dnu računa se izpiše 3. vrstica podatkov druge pravne osebe. [Admin: Dodatna tekstovna vrstica za izpis DPO na računu.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DPO_VR4",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Na dnu računa se izpiše 4. vrstica podatkov druge pravne osebe. [Admin: Dodatna tekstovna vrstica za izpis DPO na računu.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DPO_VR5",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Na dnu računa se izpiše 5. vrstica podatkov druge pravne osebe. [Admin: Dodatna tekstovna vrstica za izpis DPO na računu.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "DPO_VR6",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Na dnu računa se izpiše 6. vrstica podatkov druge pravne osebe. [Admin: Dodatna tekstovna vrstica za izpis DPO na računu.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "EDITKOLICINAADD",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri vnosu količine na obstoječi postavki se nova vrednost prišteje namesto da jo prepiše. [Admin: Uporabno predvsem na zaslonih na dotik (Windows touch tipkovnica).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ERRLOG",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vklopi zapisovanje programskih napak za podporo in diagnostiko.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ESCPREDAL",
+    "platforma": "Universal",
+    "privzeto": "ESC koda (npr. 27-112-0-25-250)",
+    "tip": "STRING",
+    "opis": "Ob gotovinskem plačilu ali kliku na predal se samodejno odpre blagajniški predal. [Admin: Vnesi decimalne ASCII kode ločene z vezajem (npr. 27-112-0-25-250); vezano na model tiskalnika (nastavi na napravi).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "FISKALNOENAKO",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Na enem računu ni dovoljeno mešati fiskalnih in nefiskalnih načinov plačila. [Admin: POPRAVEK (stari docx napačno N): v kodi je privzeto D; nastavi N samo, če je mešanje izrecno dovoljeno.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "HISOBRATI",
+    "platforma": "Universal",
+    "privzeto": "seznam ID-jev (npr. 1210,561000)",
+    "tip": "INT",
+    "opis": "Operater lahko knjiži račune na hotelske sobe samo v dovoljenih hotelskih obratih. [Admin: Vnesi šifre hotelskih obratov iz HIS, ločene z vejico.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "HODNAROCILA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko na naročilu določi hode (npr. 1. hod predjed, 2. hod glavna jed). [Admin: Vklopi v restavracijah z a-la-carte strežbo po hodih.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "HOTELKREDIT0",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči plačilo s Hotel Kreditom tudi, če ima gost na kartici stanje 0,00 EUR. [Admin: Privzeto N (zahteva pozitivno stanje); nastavi D samo po dogovoru s hotelom.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "HOTKEY3PLACILOID",
+    "platforma": "Universal",
+    "privzeto": "ID plačila (0)",
+    "tip": "INT",
+    "opis": "Prikaže hitro tipko za izbrano plačilo (poleg tipke Gotovina) za hitro zaključevanje. [Admin: Vnesi PLACILO_ID iz šifranta načinov plačil (0 = tipka skrita).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "HOTKEY4PLACILOID",
+    "platforma": "Universal",
+    "privzeto": "ID plačila (0)",
+    "tip": "INT",
+    "opis": "Prikaže dodatno hitro tipko za izbrano plačilo v plačilnem oknu. [Admin: Vnesi PLACILO_ID iz šifranta načinov plačil (0 = tipka skrita).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "HOTKEY5PLACILOID",
+    "platforma": "Universal",
+    "privzeto": "ID plačila (0)",
+    "tip": "INT",
+    "opis": "Prikaže dodatno hitro tipko za izbrano plačilo v plačilnem oknu. [Admin: Vnesi PLACILO_ID iz šifranta načinov plačil (0 = tipka skrita).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "HTPLACILOPOTRDI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pred zaključkom računa prek hitre plačilne tipke se prikaže potrditveno okno. [Admin: Preprečuje nenamerne izpise računov ob napačnem dotiku hitre tipke.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "INKASOANALITIKA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri obračunu/inkasu se izpiše podrobna razčlenitev po natakarjih in načinih plačila. [Admin: Privzeto N (zbirni inkaso); nastavi D za podroben izpis inkasa.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "INTERVALIZPISANI",
+    "platforma": "Universal",
+    "privzeto": "minute (0)",
+    "tip": "INT",
+    "opis": "Določa, za koliko minut nazaj se prikazujejo izpisani računi na seznamu. [Admin: 0 = brez minutne omejitve (uporabi DATUMNAZAJDNI).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "IZPISANIVIDNIDO",
+    "platforma": "Universal",
+    "privzeto": "minute (0)",
+    "tip": "INT",
+    "opis": "Natakar vidi svoje izpisane račune samo še nastavljeno število minut po izpisu. [Admin: Ne velja za uporabnike s prioriteto \"Vidi vse račune\"; 0 = brez omejitve.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "IZPISOPOMBARACUN",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Vnesena opomba na glavi računa se natisne tudi na izpisanem računu. [Admin: V Delphi privzeto D (v Java privzeto N, zato vedno eksplicitno nastavi D ali N).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "IZPISRACUNAPARALEL",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča vzporedno (neblokirajoče) pošiljanje izpisa računa na tiskalnik. [Admin: Privzeto N; na Androidu pusti N, če prihaja do prepletanja izpisov na BT tiskalniku.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KKARTICATIPPARTNERROCNO",
+    "platforma": "Universal",
+    "privzeto": "število (4)",
+    "tip": "INT",
+    "opis": "Določa vrsto partnerjev (kreditorjev), ki se ponudijo pri ročnem vnosu kreditne kartice. [Admin: Privzeto 4 (lahko 3 ali 4 glede na šifrant tipov partnerjev).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KKARTICA_KUPECID_ROCNO",
+    "platforma": "Universal",
+    "privzeto": "ID kupca (0)",
+    "tip": "INT",
+    "opis": "Pri ročnem plačilu s kreditno kartico samodejno nastavi izbranega kupca/kreditorja. [Admin: Vnesi KUPEC_ID iz šifranta partnerjev, kadar je za ročni POS enoten kreditor.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KKARTICA_TIPPARTNER_ROCNO",
+    "platforma": "Universal",
+    "privzeto": "število (4)",
+    "tip": "INT",
+    "opis": "Enako kot KKARTICATIPPARTNERROCNO. [Admin: RosKasa Android podpira obe obliki zapisa; za združljivost z Delphi uporabi KKARTICATIPPARTNERROCNO.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KKROCNO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča knjiženje plačila s kreditno kartico brez neposredne povezave s POS terminalom. [Admin: Nastavi D, kadar POS terminal ni povezan z blagajno (samostojni terminal).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KLAVZULAFAKTURA",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Na dnu izdane fakture se samodejno izpiše nastavljena klavzula. [Admin: Velja pri RACUNISOLAHKOFAKTURE=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KLAVZULAFAKTURADAVEK0",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Na fakturi z neobdavčenimi postavkami (0 % DDV) se izpiše ustrezna davčna klavzula. [Admin: Vnesi zakonsko besedilo oprostitve DDV (npr. člen ZDDV-1).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KREDKARTICA_KUPECID",
+    "platforma": "Universal",
+    "privzeto": "ID kupca (0)",
+    "tip": "INT",
+    "opis": "Samodejno dodeli partnerja (banko/procesorja) pri kartičnih plačilih. [Admin: Vnesi KUPEC_ID iz šifranta partnerjev za standardne kartice (Visa/Mastercard).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KREDKARTICA_KUPECID_DINERS",
+    "platforma": "Universal",
+    "privzeto": "ID kupca (0)",
+    "tip": "INT",
+    "opis": "Samodejno dodeli partnerja za Diners pri plačilih z Diners kartico. [Admin: Vnesi KUPEC_ID za Diners iz šifranta partnerjev.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "KRONOLOGIZKLOP",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto N (kronologija vklopljena); nastavi D samo v izjemnih testnih primerih.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "LANGAPP",
+    "platforma": "Universal",
+    "privzeto": "slo / eng / hr / de / it",
+    "tip": "STRING",
+    "opis": "Določa jezik menijev, gumbov in sporočil v blagajni. [Admin: Če je prazno, uporabi privzeti jezik naprave; vnesi npr. slo, eng, hr.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "LESTVICAEP",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri izbiri artikla z deljeno prodajo (npr. vino na dl) se odpre lestvica za izbiro mere. [Admin: Vklopi v gostinskih lokalih z deljeno prodajo pijač.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "LESTVICAEPHT",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Tudi pri kliku na hitro tipko artikla z deljeno prodajo se prikaže izbor enote prodaje. [Admin: Privzeto D; nastavi N, če hitra tipka vedno doda točno določeno količino.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "LOGIRAJAKTIVNOST",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: RosKasa Android: privzeto D; nastavi N za izklop spletnega pošiljanja kronologije.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "LOGOUTCAS",
+    "platforma": "Universal",
+    "privzeto": "sekunde (0)",
+    "tip": "STRING",
+    "opis": "Če blagajne nihče ne uporablja nastavljeno število sekund, se operater samodejno odjavi. [Admin: Vnesi čas v sekundah (npr. 60, 120; 0 = izklopljeno).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "LOKATORJI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča vnos ali skeniranje številke lokatorja (ploščice) ob naročilu. [Admin: Izključuje se z BARCODEPRODAJA=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "MAXDNINAZAJ",
+    "platforma": "Universal",
+    "privzeto": "število dni (365)",
+    "tip": "INT",
+    "opis": "Omeji, kako daleč v preteklost lahko operater išče ali pregleduje izpisane račune. [Admin: Privzeto 365 dni; za boljšo zmogljivost baze lahko zmanjšate (npr. 30 ali 90).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "MAXIZPISOVRACUNA",
+    "platforma": "Universal",
+    "privzeto": "število (1)",
+    "tip": "INT",
+    "opis": "Omeji, kolikokrat lahko navaden operater ponovno izpiše isti račun. [Admin: Privzeto 1; omejitev lahko preseže le oseba s prioriteto za ponovni izpis.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "MIZEINRACUNI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča hkratno upravljanje miz in odprtih računov v istem delovnem toku. [Admin: Vklopi v lokalih, kjer natakarji delajo kombinirano z mizami in prostimi računi.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "MODELCENA2",
+    "platforma": "Universal",
+    "privzeto": "1 ali 2 (1)",
+    "tip": "STRING",
+    "opis": "1 = prikaže vse artikle (Ceno 2 kjer obstaja, sicer Ceno 1); 2 = prikaže samo artikle s Ceno 2. [Admin: Privzeto 1; uporabi 2 za posebne dogodke z omejeno ponudbo.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NAPITNINE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča vnos napitnine pri zaključevanju računa. [Admin: Uskladi z NAPITNINEPROCENTKUH ter na Androidu z NAPITNINAPOS / NAPITNINAROS.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NAPITNINEPROCENTKUH",
+    "platforma": "Universal",
+    "privzeto": "procent (0)",
+    "tip": "STRING",
+    "opis": "Določa delež napitnin (%), ki se pri obračunu razdeli kuhinji. [Admin: Vnesi celo število (npr. 20 za 20 %); velja pri NAPITNINE=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NAROCILOSTORNODO",
+    "platforma": "Universal",
+    "privzeto": "minute (0)",
+    "tip": "INT",
+    "opis": "Poslano naročilo lahko operater stornira samo še znotraj nastavljenega časa po oddaji. [Admin: Preverja se glede na RACPOZIC.CAS_ZADNJE_SPREMEMBE; 0 = brez časovne omejitve.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NEPRINTAMNART1",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Artikli, nastavljeni na naročilni tiskalnik 1, se ob naročilu ne tiskajo. [Admin: Uporabi, kadar se na tem prodajnem mestu naročila za tiskalnik 1 (npr. šank) ne smejo tiskati.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NEPRINTAMNART2",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Artikli, nastavljeni na naročilni tiskalnik 2, se ob naročilu ne tiskajo. [Admin: Uporabi za izklop naročilnih bonov na tiskalniku 2 (cenikvr.tiskalnik=2).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NEPRINTAMNART3",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Artikli, nastavljeni na naročilni tiskalnik 3, se ob naročilu ne tiskajo. [Admin: Uporabi za izklop naročilnih bonov na tiskalniku 3.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NEPRINTAMNART4",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Artikli, nastavljeni na naročilni tiskalnik 4, se ob naročilu ne tiskajo. [Admin: Uporabi za izklop naročilnih bonov na tiskalniku 4.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NISTORNONAROCILA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater ne more brisati ali stornirati postavk, ki so že bile poslane v kuhinjo/šank. [Admin: Strožja kontrola nad storni naročil; preveri prioriteto \"Stornira poslano naročilo\".]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NIVO4IDVOUCHER",
+    "platforma": "Universal",
+    "privzeto": "ID artikla (0)",
+    "tip": "INT",
+    "opis": "Ob prodaji tega artikla (npr. parkirni listek) blagajna natisne ločen voucher. [Admin: Deluje v kombinaciji s PRINTVOUCHER=D; vnesi NIVO4_ID artikla.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "NOVAVRSTICANAROCILA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob ponovnem kliku istega artikla se ne poveča količina, ampak se doda nova vrstica. [Admin: Uporabno, kadar imajo enaki artikli različne opombe ali hode.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "OBRACUNBREZIZPISA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Obračun se zaključi v sistemu brez izpisa obračunskega traku na tiskalnik. [Admin: Nastavi D na blagajnah, kjer se obračuni pregledujejo izključno elektronsko.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "OBRACUNDOVOLJEN",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča ali skrije/onemogoči zagon dnevnega obračuna na tej blagajni. [Admin: Privzeto D; za Android dodatno preveri OBRACUNANDROID in prioriteto osebe.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "OBROKI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Prikaže gumb **Obroki** v zavihku Računi in v Sobe za pregled obrokov hotelskih gostov (Zajtrk / Kosilo / Večerja). [Admin: POPRAVEK (stari docx napačno *\"plačevanje na obroke\"*): kliče `getObroki` za prikaz penzionskih obrokov gostov po sobi.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ODJAVA",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Prikaže gumb za odjavo operaterja; pri N se Android blagajna ne odjavi ob zaklepu zaslona. [Admin: Privzeto D; nastavi N na osebnih napravah, kjer dela samo en natakar.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ODJAVADIALOG",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob kliku na Odjava mora operater odjavo še potrditi (ali preklicati). [Admin: Preprečuje nenamerne odjave med delom.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ODJAVAPOIZPISU",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Takoj po izpisu računa blagajna samodejno odjavi operaterja na prijavni zaslon. [Admin: Priporočeno na skupnih fiksnih blagajnah z več natakarji.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ODJAVAPONAROCILU",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Takoj po poslanem naročilu blagajna samodejno odjavi operaterja. [Admin: Priporočeno na skupnih terminalih za hitro izmenjavo natakarjev.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "OPOMBETABELAOFF",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri vnosu opombe k artiklu se ne prikaže tabela hitrih opomb, ampak le prosti vnos. [Admin: Privzeto N (tabela opomb vklopljena).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "OVERRIDESTORNOPOSLAN",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko ureja ali briše že poslane pozicije ne glede na uporabniške prioritete. [Admin: Privzeto N; uporabi previdno, ker zaobide prioriteto \"Stornira poslano naročilo\".]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "OVERRIDESTORNOPOSLANONAROCILO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Enako kot OVERRIDESTORNOPOSLAN. [Admin: RosKasa Android podpira obe imeni; za Delphi uporabi krajše ime OVERRIDESTORNOPOSLAN.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PARTNERFURS",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri izpisu računa na podjetje se podatek o kupcu posreduje v FURS sporočilu. [Admin: Nastavi D skladno z zahtevami davčnega potrjevanja za B2B račune.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PETEKWEND",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob petkih se ob aktivnem CENA2VIKEND=D samodejno uporabi vikend cenik (Cena 2). [Admin: Velja skupaj s CENA2VIKEND=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PINLOGIN",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Na prijavnem zaslonu prikaže tipko/tipkovnico za prijavo s PIN-om. [Admin: Privzeto D; nastavi N, če dovolite prijavo izključno z NFC/RFID kartico (v Delphi je Universal).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PLACILAENABLED",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča plačevanje in zaključevanje računov na tej napravi. [Admin: Privzeto D; nastavi N na napravah, ki so namenjene samo sprejemanju naročil.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PLACILAFAKTURA",
+    "platforma": "Universal",
+    "privzeto": "seznam ID-jev (npr. 5,12)",
+    "tip": "INT",
+    "opis": "Pri izbiri teh načinov plačila se račun zaključi kot faktura z rokom plačila. [Admin: Vnesi PLACILO_ID-je ločene z vejico; deluje z RACUNISOLAHKOFAKTURE=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PLACILANIZPOGOJ",
+    "platforma": "Universal",
+    "privzeto": "seznam ID-jev (npr. 4,52,53)",
+    "tip": "INT",
+    "opis": "Ob izbiri teh plačil blagajna zahteva vnos dodatnih podatkov. [Admin: Vnesi PLACILO_ID-je ločene z vejico (specifika HIT d.d.).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PLACILAPODPIS",
+    "platforma": "Universal",
+    "privzeto": "seznam ID-jev (npr. 10,15)",
+    "tip": "INT",
+    "opis": "Na računu za ta plačila se natisne vrstica za podpis gosta (ali zahteva podpis). [Admin: Vnesi PLACILO_ID-je ločene z vejico.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PLACILA_FIKSNI_KUPEC",
+    "platforma": "Universal",
+    "privzeto": "seznam ID-jev (npr. 12,18)",
+    "tip": "INT",
+    "opis": "Prikaže izbrana plačila s fiksnim kupcem v oknu plačil tudi ob vključenem filtru kartic. [Admin: Vnesi `PLACILO_ID`-je ločene z vejico/podpičjem (upošteva se pri `KKARTICA_KUPECID_ROCNO=0` in `KreditnaKarticaPlacilo=D`).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PLACILOHK",
+    "platforma": "Universal",
+    "privzeto": "ID plačila (31)",
+    "tip": "INT",
+    "opis": "Določa način plačila, za katerega se izvaja kontrola stanja Hotel Kredita. [Admin: Privzeto 31; uskladi s šifrantom načinov plačil.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PLUAKTIVEN",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko v ceniku hitro išče in dodaja artikle z vnosom PLU številke. [Admin: Vklopi, če natakarji uporabljajo numerične PLU šifre artiklov.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PODATKINANAPRAVI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Podatki (ceniki, šifranti) se shranjujejo v lokalni pomnilnik naprave. [Admin: Uporabi za hitrejši zagon in delo pri slabši omrežni povezavi.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "POMTIPKE_POS_ID",
+    "platforma": "Universal",
+    "privzeto": "ID (0)",
+    "tip": "INT",
+    "opis": "Zagotavlja delovanje hitrih tipk, če glavna nastavitev TIPKE_POS_ID ni veljavna. [Admin: Fallback za TIPKE_POS_ID (uporabi se, če je TIPKE_POS_ID < 0 ali > 1000000).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "POPUST99PROPORCIALNO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Dodatni procentualni popust na račun se izračuna od neto zneska po že obstoječem popustu (`ZNESEK - ZNESEK_POPUST`). [Admin: Varovalka za kombinacijo akcij in skupnega popusta 99; pri `N` se popust računa od celotnega bruto zneska.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "POPUSTLOJALNOST",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči uporabo lojalnostnih kartic in samodejni obračun popusta lojalnosti. [Admin: RosKasa Android omogoča prepis nastavitve iz MobileSetup neposredno prek MOBINI.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRAZNIKI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Na praznične dni se samodejno vklopi vikend/praznični cenik (Cena 2). [Admin: Zahteva vzdrževan koledar praznikov in po potrebi nastavljen PRAZNIKIOBRAT.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRAZNIKIOBRAT",
+    "platforma": "Universal",
+    "privzeto": "ID obrata (0)",
+    "tip": "INT",
+    "opis": "Brez neposrednega vpliva na delo operaterja. [Admin: Vnesi ID obrata, iz katerega se berejo datumi praznikov (velja pri PRAZNIKI=D).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTALIGNLEFT",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Besedilo na izpisanem računu se poravna na levi rob namesto sredinsko. [Admin: Uporabi pri tiskalnikih, kjer sredinska ESC poravnava povzroča zamik.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTAMSLIPNARACUN",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Bančni slip se natisne neposredno za računom brez vmesnega rezanja papirja. [Admin: Privzeto D; velja za SixPay in SixTap.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTAMSTORNONAROCILA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob stornu že poslanega naročila se v kuhinji/šanku natisne storno obvestilo. [Admin: Priporočeno D v restavracijah, da kuhinja ve za preklicano jed.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTBLOK",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Naročilni blok se natisne lokalno na tiskalniku blagajne namesto prek strežnika. [Admin: Uporabi na samostojnih/mobilnih točkah brez strežniških kuhinjskih tiskalnikov.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTBLOKINNAROCILO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Naročilo se natisne tako na lokalnem tiskalniku kot tudi na oddaljenem tiskalniku. [Admin: Vklopi, ko potrebuješ lokalno kopijo bloka poleg kuhinjskega bona.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTBLOKNIKAMOR",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob potrditvi naročila se naročilni boni ne tiskajo nikamor (ne lokalno ne v kuhinjo). [Admin: Uporabi na točkah s hitro strežbo (npr. slaščičarna, blagajna brez kuhinje).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTBLOKPAVZA",
+    "platforma": "Universal",
+    "privzeto": "ms (0)",
+    "tip": "STRING",
+    "opis": "Tiskalnik naredi kratek premor (npr. 1500 ms) za lažje trganje papirja med izpisi. [Admin: Vnesi čas v milisekundah (1000 = 1 s); nastavi na napravi s tiskalnikom brez rezalnika.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTBREZTISKALNIKA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Račun se zaključi in davčno potrdi brez pošiljanja na fizični tiskalnik. [Admin: Uporabi za testiranje ali naprave, ki izdajajo izključno e-račune/digitalna potrdila.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTERRACUN",
+    "platforma": "Universal",
+    "privzeto": "ime/MAC tiskalnika",
+    "tip": "STRING",
+    "opis": "Določa tiskalnik za račune na napravi. [Admin: RosKasa Android (nastavi na napravi); za združljivost raje nastavi tiskalnik v Mobile -> Naprave.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTERRACUNI",
+    "platforma": "Universal",
+    "privzeto": "ime/MAC tiskalnika",
+    "tip": "STRING",
+    "opis": "Določa tiskalnik za račune na napravi. [Admin: RosKasa Android (nastavi na napravi).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTER_RACUN",
+    "platforma": "Universal",
+    "privzeto": "ime/MAC tiskalnika",
+    "tip": "STRING",
+    "opis": "Določa tiskalnik za račune na napravi. [Admin: RosKasa Android (nastavi na napravi).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTER_RACUNI",
+    "platforma": "Universal",
+    "privzeto": "ime/MAC tiskalnika",
+    "tip": "STRING",
+    "opis": "Določa Bluetooth ime ali MAC naslov tiskalnika za izpis računov. [Admin: RosKasa Android: prepiše tiskalnik iz MobileSetup (nastavi samo na posamezni napravi!).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTNAROCILALOKALNO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Naročila se tiskajo neposredno prek lokalnega tiskalnika, nameščenega v Windows. [Admin: Učinkuje na Windows blagajnah; tiskalnik mora biti nameščen v sistemu Windows.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTOFF",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Blagajna ne pošilja izpisov na tiskalnik. [Admin: Diagnostični/testni parameter; v produkciji mora biti N.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PRINTVOUCHER",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob plačilu določenih artiklov se natisne poseben voucher za prevzem (npr. stojnica, parking). [Admin: Za specifičen artikel dodatno nastavi NIVO4IDVOUCHER.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "PROCENTNIVELACIJE",
+    "platforma": "Universal",
+    "privzeto": "procent (30)",
+    "tip": "STRING",
+    "opis": "Omeji, za koliko odstotkov lahko operater ročno zniža/spremeni ceno artikla. [Admin: Privzeto 30 %; varovalka pred napačnim vnosom cen.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "QRKODAWEBLINK",
+    "platforma": "Universal",
+    "privzeto": "URL naslov",
+    "tip": "STRING",
+    "opis": "Na dnu računa se natisne QR koda za spletno povezavo (npr. anketa zadovoljstva gostov). [Admin: Vnesi poln URL (https://...); skupaj s QRKODAWEBLINKNASLOV.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "QRKODAWEBLINKNASLOV",
+    "platforma": "Universal",
+    "privzeto": "besedilo",
+    "tip": "STRING",
+    "opis": "Besedilo, ki se izpiše tik nad spletno QR kodo na dnu računa (npr. \"Ocenite nas\"). [Admin: Deluje v kombinaciji s QRKODAWEBLINK.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "RACUNISOLAHKOFAKTURE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko na blagajni izda račun v obliki fakture s podatki kupca in datumom valute. [Admin: Dodatno nastavi PLACILAFAKTURA, STDNIVALUTA in KLAVZULAFAKTURA.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "RAJONDEFAULT",
+    "platforma": "Universal",
+    "privzeto": "številka rajona (0)",
+    "tip": "STRING",
+    "opis": "Ob odprtju zaslona miz se samodejno prikaže nastavljeni rajon. [Admin: Velja pri RAJONI=D; nastavi na posamezni napravi glede na delovno območje natakarja.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "RAJONI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Mize so razdeljene po zavihkih/rajonih (npr. terasa, notranjost) za lažjo preglednost. [Admin: Priporočeno D, kadar ima prodajno mesto več kot 50 miz.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "RAZLOGSTORNO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob stornaciji računa mora operater izbrati ali vpisati razlog storna. [Admin: Priporočeno D za revizijsko sled; razlogi se vzdržujejo v šifrantu razlogov storna.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "REPORTFORMAT",
+    "platforma": "Universal",
+    "privzeto": "txt / pos / pos-txt (txt)",
+    "tip": "STRING",
+    "opis": "Določa vizualni videz izpisanega obračuna (navadni tekst ali krepko formatirano). [Admin: txt = brez šumnikov/formatiranja; pos ali pos-txt = formatirano z ESC/POS krepko pisavo.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "REPREZENTANCAPOFIRMAH",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri plačilu na reprezentanco se prikažejo samo partnerji, vezani na firmo prodajnega mesta. [Admin: Vklopi v podjetjih z več firmami v skupni bazi.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "SKRIJGUMBIZKLOP",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater ne vidi gumba za zaprtje aplikacije blagajne. [Admin: Kiosk varnostna nastavitev, da operaterji po pomoti ne zapirajo aplikacije.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "SKUPINENASOBO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri plačilu na sobo omogoča knjiženje na skupino (nosilca) namesto neposredno na posameznega gosta. [Admin: POPRAVEK (stari docx napačno D): v kodi je privzeto N; nastavi D, če uporabljate skupinska knjiženja.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "SORTPLACILA",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Načini plačil na zaslonu se uredijo po definiranem vrstnem redu. [Admin: Privzeto N; nastavi D za urejen prikaz plačilnih sredstev.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "STDNIVALUTA",
+    "platforma": "Universal",
+    "privzeto": "število dni (0)",
+    "tip": "INT",
+    "opis": "Pri izdaji fakture se datum valute samodejno izračuna kot današnji datum + število dni. [Admin: POPRAVEK (stari docx napačno \"Standardna valuta\"): vnesi število dni (npr. 8, 15, 30); deluje z RACUNISOLAHKOFAKTURE=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "STKOPIJSLIP",
+    "platforma": "Universal",
+    "privzeto": "število (1)",
+    "tip": "INT",
+    "opis": "Določa, koliko izvodov potrdila o kartičnem plačilu (slipa) se natisne. [Admin: Privzeto 1 (nastavi 2, če potrebujete izvod za gosta in izvod za blagajno).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "STORNOOSEBASTORNIRAL",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Na storno računu se kot izdajatelj zapiše oseba, ki je izdala prvotni račun. [Admin: Privzeto N (zapiše osebo, ki je izvedla storno).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "STORNOPOSOVERRIDE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Dovoli storno računa tudi, če avtomatski storno na POS terminalu ni uspešen ali ni na voljo. [Admin: Uporabi izjemoma za reševanje zataknjenih kartičnih stornacij.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "STORNOPOSVIRTUAL",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči storno računa s kartičnim plačilom brez pošiljanja zahteve na POS terminal. [Admin: Opozorilo: operater mora v tem primeru storno na POS terminalu izvesti ročno!]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "STORNORAZLOGVR",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri brisanju/stornu posamezne vrstice naročila mora operater izbrati razlog. [Admin: Dopolnjuje RAZLOGSTORNO (ki velja za celoten račun).]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "TBDONATORON",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča vnos podatkov donatorja ob unovčenju turističnega bona. [Admin: Zgodovinski parameter za slovenske turistične bone (BON21); običajno N.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "THREADIZPIS",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Vmesnik med izpisom računa ostane odziven. [Admin: Tehnični parameter za Delphi niti; vklopi samo po testiranju stabilnosti na napravi.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "THREADNAROCILO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Vmesnik med pošiljanjem naročila ostane odziven. [Admin: Tehnični parameter za Delphi niti.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "THREADODPRTIIZPISANI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Seznam računov se osvežuje v ozadju brez zamrzovanja zaslona. [Admin: Tehnični parameter za Delphi niti.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "THREADSTORNO",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Postopek storna teče v ozadju. [Admin: Tehnični parameter za Delphi niti.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "THREADT",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez neposrednega vpliva na delo operaterja. [Admin: Interni tehnični parameter za upravljanje niti v Delphi aplikaciji.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "THREADVSE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Zmanjša kratke zastoje vmesnika pri komunikaciji s strežnikom. [Admin: Tehnični parameter za Delphi niti; ob težavah s sinhronizacijo nastavi N.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "TIPKAGOTOVINA",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Prikaže hitro tipko za takojšnje gotovinsko plačilo računa. [Admin: Privzeto D; nastavi N na brezgotovinskih prodajnih mestih.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "TISKAMTEXT",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Račun se tiska kot besedilo namesto grafične slike (hitrejši izpis). [Admin: Uporabi na starejših tiskalnikih ali pri težavah z grafičnim izpisom.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "TISKANJEINICIALKE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Na izpisanem računu se pod \"Stregel vas je\" izpišejo samo inicialke operaterja. [Admin: Uporabi za večjo zasebnost zaposlenih (GDPR) na izpisanih računih.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "TURBONIAKTIVNI",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči vnos in unovčenje turističnih bonov pri plačilu računa. [Admin: Zgodovinski parameter (BON21); v produkciji običajno N.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "TURBONIMINZNESEK",
+    "platforma": "Universal",
+    "privzeto": "znesek (0)",
+    "tip": "STRING",
+    "opis": "Blagajna ne dovoli koriščenja turističnega bona pod nastavljenim zneskom. [Admin: Velja samo pri TURBONIAKTIVNI=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "TURBONINIVO1OK",
+    "platforma": "Universal",
+    "privzeto": "seznam ID-jev (npr. 1,2,5)",
+    "tip": "INT",
+    "opis": "Turistični bon je mogoče uporabiti samo za artikle iz dovoljenih blagovnih skupin. [Admin: Vnesi NIVO1_ID-je ločene z vejico; velja pri TURBONIAKTIVNI=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "UPOSTEVAMZGORAJSPODAJ",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Prilagodi prikaz/upoštevanje zgornjega in spodnjega območja na zaslonu. [Admin: Specifična nastavitev postavitve; privzeto N.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "VALUTID",
+    "platforma": "Universal",
+    "privzeto": "TID številka (91035)",
+    "tip": "INT",
+    "opis": "Omogoča identifikacijo blagajne pri plačilih z mobilno denarnico Valú. [Admin: POPRAVEK (stari docx napačno \"ID valute\"): to je Valú Terminal ID (Telekom Slovenije), privzeto 91035; nastavi na napravi!]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "VIDNIVSIRACUNI",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Določa, ali uporabnik vidi vse račune ali samo svoje. [Admin: V novih verzijah to nadomešča uporabniška prioriteta \"Vidi vse račune\".]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "VNOSCENEZAVSE",
+    "platforma": "Universal",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča operaterju ročni vnos cene pri artiklih (pri N je ročni vnos cene zaklenjen). [Admin: Privzeto D; nastavi N za preprečevanje ročnega spreminjanja cen.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "VRACILONUM",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob gotovinskem plačilu odpre numerično tipkovnico za vnos prejetega zneska in prikaz vračila. [Admin: Zelo uporabno za operaterje pri gotovinskem poslovanju.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "WSRECONNECT",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob kratki prekinitvi Wi-Fi blagajna samodejno obnovi povezavo s strežnikom. [Admin: Priporočeno D na mobilnih Android napravah z nestabilnim Wi-Fi signalom.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ZAMENJAVAMARKEREDIT",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Pri prenosu/zamenjavi mize lahko operater prosto vpiše nov naziv markerja. [Admin: Deluje v kombinaciji z ZAMENJAVAMARKERMIZE=D.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ZAMENJAVAMARKERMIZE",
+    "platforma": "Universal",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko premakne odprt račun na drugo mizo ali spremeni marker računa. [Admin: Priporočeno D v gostinstvu, kjer se gostje pogosto presedajo.]"
+  },
+  {
+    "sekcija": "Splošni parametri (Universal — Windows in Android)",
+    "kljuc": "ZAMUDAMINUTE",
+    "platforma": "Universal",
+    "privzeto": "minute (30)",
+    "tip": "INT",
+    "opis": "Določa, na koliko minut se obračunava zamudnina ob prekoračitvi časa v bazenu/wellnessu. [Admin: Privzeto 30 minut; uporablja se v modulih Metra in e-denar.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "BAZENI",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Vklopi funkcije za izdajo, preverjanje in obračun bazenskih/wellness kart. [Admin: Avtomatsko nastavi METRAAKTIVNA=D (razen če jo METRAAKTIVNA=N izrecno izklopi).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "BREZVIRTUALKEYBOARD",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Zaslonska tipkovnica se ne odpira samodejno (za blagajne s fizično tipkovnico). [Admin: POPRAVEK: v Delphi se bere samo na Windows; nastavi D na PC blagajnah s fizično tipkovnico (na napravi).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "BRISIPLACILAZAWINDOWS",
+    "platforma": "Windows",
+    "privzeto": "seznam ID-jev (npr. 1,2,3)",
+    "tip": "INT",
+    "opis": "Našteti načini plačil se na Windows blagajni ne prikažejo v izboru plačil. [Admin: Vnesi PLACILO_ID-je ločene z vejico (npr. da skriješ mobilna plačila na PC).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRDEBUG",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vklopi podrobno beleženje komunikacije z ECR POS terminalom za diagnostiko.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRIP",
+    "platforma": "Windows",
+    "privzeto": "IP naslov (npr. 192.168.1.50)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja (povezava s kartičnim terminalom). [Admin: OBVEZNO nastavi samo na posamezni napravi (Mobile -> Naprave)!]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRPAY",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob kartičnem plačilu blagajna samodejno pošlje znesek na povezan ECR POS terminal. [Admin: Avtomatsko izklopi ICEPOS; dodatno nastavi ECRIP in ECRPORT na napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRPAY262",
+    "platforma": "Windows",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto D (najnovejši ECR protokol); nastavi N samo za starejše terminale.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRPORT",
+    "platforma": "Windows",
+    "privzeto": "številka porta (npr. 3000)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Nastavi na posamezni napravi skladno s konfiguracijo POS terminala.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRPRINT",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Bančni slip po ECR transakciji se natisne na tiskalniku blagajne. [Admin: Nastavi D, kadar ECR POS terminal nima lastnega tiskalnika.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRREFUND",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater lahko izvede vračilo sredstev na kartico (refund) prek ECR terminala. [Admin: Zahteva omogočeno funkcijo refund na strani banke/terminala.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRRRNMESTO",
+    "platforma": "Windows",
+    "privzeto": "število (34)",
+    "tip": "INT",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto 34; prilagodi samo po navodilu ponudnika POS protokola.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRSTORNO",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob stornu računa blagajna sproži storno kartičnega plačila na ECR terminalu. [Admin: Uskladi s pravicami operaterjev za storno računov.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ECRZABA",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Nastavi D samo za POS terminale Zagrebačke banke (Hrvaška).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "EDENAR",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča plačevanje, polnjenje in branje stanja na e-denar karticah/zapestnicah. [Admin: Windows modul za wellness/bazenske sisteme z e-denarjem.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "EKRAN1280",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Okno blagajne se prikaže v velikosti 1280x720 namesto čez celoten zaslon. [Admin: POPRAVEK: v Delphi se bere samo na Windows; nastavi na napravi po potrebi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "HIDPRIJAVA",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater se prijavi v Windows blagajno s prislonitvijo RFID kartice/obeska. [Admin: Zahteva USB HID RFID čitalnik (emulacija tipkovnice); nastavi na napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "HIDPRIJAVAFS",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča prijavo z RFID kartico tudi na celozaslonskem prijavnem oknu. [Admin: Avtomatsko vklopi tudi HIDPRIJAVA; nastavi na napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "HITRETIPKE5X5",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Na Windows blagajni prikaže 25 hitrih tipk na stran (mreža 5x5). [Admin: Uporabi na večjih zaslonih na dotik za več hitrih tipk brez listanja.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "ICEPOS",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Poveže blagajno s kartičnim terminalom prek vmesnika ICE5500. [Admin: Samodejno se izklopi, če sta vklopljena SIXPAY=D ali ECRPAY=D; nastavi na napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAAKTIVNA",
+    "platforma": "Windows",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča branje in programiranje Metra zapestnic/kart pri prodaji vstopnic. [Admin: Privzeto D (ob BAZENI=D); nastavi N za izklop Metra komunikacije na tej blagajni.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAAREACODE",
+    "platforma": "Windows",
+    "privzeto": "koda (npr. 1,2)",
+    "tip": "STRING",
+    "opis": "Na blagajni prikazuje trenutno zasedenost bazena/savn za izbrano območje. [Admin: Vnesi Area Code iz Metra strežnika.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRACITALEC",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča branje in zapisovanje Metra RFID medijev na namiznem čitalcu. [Admin: Nastavi D na napravi, ki ima priključen Metra čitalec.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRADEVICE",
+    "platforma": "Windows",
+    "privzeto": "ID (550)",
+    "tip": "INT",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto 550; nastavi na posamezni napravi po konfiguraciji Metra sistema.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAHEXTODEC",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Nastavi D, če čitalec vrača HEX številko kartice, Metra pa pričakuje decimalno.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAISSUECOUNT",
+    "platforma": "Windows",
+    "privzeto": "število",
+    "tip": "INT",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Nastavi po specifikaciji Metra integracije na lokaciji.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRALOG",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vklopi začasno za diagnostiko težav pri komunikaciji z Metra strežnikom.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAPOS",
+    "platforma": "Windows",
+    "privzeto": "številka (1)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto 1; nastavi unikatno številko POS na posamezni napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAQRKODA",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Namesto RFID zapestnice blagajna natisne vstopnico s QR kodo za Metra vrtiljak. [Admin: Vklopi na blagajnah s QR vstopnicami za bazene.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRASTORNOKONTROLA",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Blagajna pred stornom vstopnice preveri, ali je gost že vstopil v bazen. [Admin: Priporočeno D za preprečevanje zlorab pri storniranju uporabljenih kart.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRATIMEOUT",
+    "platforma": "Windows",
+    "privzeto": "ms (5000)",
+    "tip": "STRING",
+    "opis": "Določa, koliko časa blagajna čaka na odgovor Metra strežnika pred opozorilom. [Admin: Privzeto 5000 ms (5 sekund).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAURL",
+    "platforma": "Windows",
+    "privzeto": "URL (http://127.0.0.1:6781/)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto http://127.0.0.1:6781/; nastavi na napravi, če Metra teče na drugem naslovu.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAUSER",
+    "platforma": "Windows",
+    "privzeto": "ID (2)",
+    "tip": "INT",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto 2; nastavi po konfiguraciji Metra strežnika.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAUSERDATA",
+    "platforma": "Windows",
+    "privzeto": "besedilo (xyz)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto xyz; nastavi po navodilu Metra administratorja.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "METRAWBCCODE",
+    "platforma": "Windows",
+    "privzeto": "koda",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vnesi WBC kodo iz Metra konfiguracije.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "POSICEBREZSLIP",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez tiskanja slipa prek ICEPOS vmesnika. [Admin: Specifika za Savo (RS232 DLL, kjer se KUPEC_ID polni prek DB triggerja).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "POSICEPRINT",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Tiska bančni slip prek blagajniškega tiskalnika za ICEPOS. [Admin: Nastavi D, če ICEPOS terminal ne tiska lastnih slipov.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIX2ACTIVE",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vklopi za novejšo generacijo SixPay/Worldline TIM API povezave.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXCDLL",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Nastavi D za neposredno povezavo prek TimApi.dll; po potrebi nastavi SIXCDLLPATH.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXCDLLPATH",
+    "platforma": "Windows",
+    "privzeto": "pot do mape",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vnesi pot do mape s TimApi.dll (npr. C:\\Six\\), če ni v mapi programa; nastavi na napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXNAPITNINE",
+    "platforma": "Windows",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "SixPay terminal ob kartičnem plačilu gostu ponudi vnos napitnine. [Admin: Privzeto D; nastavi N, če ne želite vprašanja za napitnino na terminalu.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXPAY",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Blagajna ob kartičnem plačilu samodejno pošlje znesek na SixPay POS terminal. [Admin: Avtomatsko izklopi ICEPOS; nastavi SIXTERMINALIDIP, SIXPOSID in SIXUSERID na napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXPAYPRINT",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Bančni slip se natisne na tiskalniku blagajne (za terminale brez tiskalnika). [Admin: Nastavi D, kadar POS terminal nima lastnega tiskalnika.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXPAYRESET",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob težavah ali zagonu izvede ponastavitev povezave s SixPay terminalom. [Admin: Uporabi pri terminalih, ki zahtevajo ekspliciten reset seje.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXPAYSTORNO",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči storno kartičnega plačila neposredno prek SixPay POS terminala (s kartico). [Admin: Uskladi s pravicami operaterjev za storno.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXPAYTHREAD",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Blagajna med čakanjem na POS terminal ostane odzivna. [Admin: Tehnični parameter za SixPay komunikacijo.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXPOSID",
+    "platforma": "Windows",
+    "privzeto": "oznaka do 6 znakov (npr. M6)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Največ 6 znakov (daljše se odreže); obvezno nastavi na posamezni napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXTERMINALIDIP",
+    "platforma": "Windows",
+    "privzeto": "IP:Port (npr. 192.168.0.1:7784)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: OBVEZNO nastavi samo na posamezni napravi (Mobile -> Naprave)!]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "SIXUSERID",
+    "platforma": "Windows",
+    "privzeto": "številka (npr. 9999)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vnesi uporabniški ID za TIM API (pogosto 9999).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "STORNOPOSICE",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči pošiljanje zahteve za storno na ICEPOS terminal. [Admin: Praviloma N (izklopljeno), razen na izrecno željo.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "TENZORGAT",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoči povezavo blagajne s sistemom kontrole pristopa Tenzor GAT. [Admin: Dodatno nastavi TENZORIP, TENZORPORT in TENZORMID na napravi.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "TENZORIP",
+    "platforma": "Windows",
+    "privzeto": "IP naslov",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Nastavi na posamezni napravi (Mobile -> Naprave).]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "TENZORLOG",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vklopi začasno za diagnostiko Tenzor povezave.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "TENZORMID",
+    "platforma": "Windows",
+    "privzeto": "oznaka (MIF)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto MIF; uskladi s Tenzor nastavitvami.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "TENZORPORT",
+    "platforma": "Windows",
+    "privzeto": "številka porta",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Nastavi na posamezni napravi skupaj s TENZORIP.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "TENZORZAMUDNINA",
+    "platforma": "Windows",
+    "privzeto": "vrednost/šifra",
+    "tip": "STRING",
+    "opis": "Določa obravnavo zamudnine pri izhodu prek Tenzor sistema. [Admin: Vnesi vrednost po konfiguraciji Tenzor bazenskega sistema.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "TIPQRKODE",
+    "platforma": "Windows",
+    "privzeto": "1, 2 ali 3 (1)",
+    "tip": "STRING",
+    "opis": "Zagotavlja berljiv izpis FURS QR kode na papirnem računu. [Admin: 1 = Epson novi, 2 = Star SP100, 3 = Grafika Epson TMIII; nastavi na napravi!]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "WEBNAROCILA",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Gumb za osvežitev računov omogoča tudi prenos spletnih naročil na blagajno. [Admin: Vklopi samo na blagajnah, ki obdelujejo spletna naročila.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "WINDOWSDOUBLECLICK",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "V ceniku se artikel doda na račun z dvojnim klikom (pri N z enojnim klikom). [Admin: POPRAVEK: v Delphi se bere samo na Windows; nastavi N za zaslone na dotik, D za miško.]"
+  },
+  {
+    "sekcija": "Windows parametri (Delphi Windows blagajna)",
+    "kljuc": "WINDOWSPRINTER",
+    "platforma": "Windows",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Računi se tiskajo na tiskalnik, nameščen v sistemu Windows (namesto Bluetooth). [Admin: Na Windows blagajnah obvezno D (izklopi BlueToothPrint); ime tiskalnika nastavi na napravi.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "ANDROIDNET2X",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Zmanjša lažna opozorila o izpadu omrežja pri slabšem Wi-Fi signalu. [Admin: Nastavi D na napravah s pogostim preklapljanjem Wi-Fi dostopnih točk.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "ANDROIDNETTCP",
+    "platforma": "Android/iOS",
+    "privzeto": "IP naslov (8.8.8.8)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto 8.8.8.8; v zaprtih lokalnih omrežjih brez interneta nastavi lokalni IP strežnika!]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "ANDROIDNETTCPPORT",
+    "platforma": "Android/iOS",
+    "privzeto": "port (53)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto 53; če uporabiš lokalni IP v ANDROIDNETTCP, nastavi odprt port strežnika (npr. 80/443).]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "ANDROIDNFCIZKLOP",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Onemogoči prijavo z NFC kartico na tej Android napravi. [Admin: POZOR (razlika Delphi vs. Java): v RosKasa Java D = izklopi NFC; v starem Delphi je D = vklopi NFC!]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "BRISIPLACILAZAANDROID",
+    "platforma": "Android/iOS",
+    "privzeto": "seznam ID-jev (npr. 1,2,3)",
+    "tip": "INT",
+    "opis": "Našteti načini plačil se na Android napravi ne prikažejo. [Admin: POPRAVEK: v Delphi je samo Android/iOS; vnesi PLACILO_ID-je ločene z vejico.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "FORCETABLETSCREEN",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Tudi na telefonu prikaže razširjen tablični vmesnik z več hitrimi tipkami. [Admin: POPRAVEK: v Delphi je samo Android/iOS; nastavi na napravi z večjim zaslonom.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "HTFONTANDROID",
+    "platforma": "Android/iOS",
+    "privzeto": "velikost pisave (0)",
+    "tip": "STRING",
+    "opis": "Poveča ali zmanjša črke na gumbih hitrih tipk za boljšo berljivost. [Admin: 0 = privzeta velikost; vnesi npr. 12, 14, 16 glede na zaslon naprave.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "KBPSLIMIT",
+    "platforma": "Android/iOS",
+    "privzeto": "število (0)",
+    "tip": "INT",
+    "opis": "Brez neposrednega vpliva na delo operaterja. [Admin: Privzeto 0 (brez omejitve); uporabi le pri specifičnih omrežnih omejitvah.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "KOREKCIJAGUMBMIZE",
+    "platforma": "Android/iOS",
+    "privzeto": "0, 1 ali 2 (0)",
+    "tip": "STRING",
+    "opis": "Popravi poravnavo gumbov miz, če je na napravi odrezan desni rob. [Admin: POPRAVEK: v Delphi je samo Android/iOS; nastavi na posamezni napravi po potrebi.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "NAPITNINAPOS",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Gost vnese napitnino neposredno v plačilni aplikaciji (TapOn/SoftPOS). [Admin: Privzeto D; samodejno se izklopi, če je NAPITNINAROS=D.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "NAPITNINAROS",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Operater vnese napitnino v RosKasa pred zagonom kartičnega plačila. [Admin: Nastavitev D samodejno izklopi NAPITNINAPOS.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "OBRACUNANDROID",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča zagon dnevnega obračuna neposredno z mobilne Android blagajne. [Admin: Privzeto N; za izvedbo mora imeti uporabnik tudi prioriteto \"Lahko požene obračun\".]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "PAYTENA",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča brezstično kartično plačevanje na Android napravi prek Payten aplikacije. [Admin: Izključuje se s SIXTAP=D; dodatno preveri PAYTENAROSPACKAGE in PAYTENAACTIVITYMAIN.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "PAYTENAACTIVITIES",
+    "platforma": "Android/iOS",
+    "privzeto": "ime razreda",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto com.payten.nlb.slovenia.activities.SplashActivity; spremeni le za drugo banko.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "PAYTENAACTIVITYMAIN",
+    "platforma": "Android/iOS",
+    "privzeto": "ime paketa",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto com.payten.nlb.slovenia; prilagodi za druge Payten bančne pakete.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "PAYTENAPIN",
+    "platforma": "Android/iOS",
+    "privzeto": "PIN niz (npr. 1234)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja (samodejno posredovanje PIN-a v Payten). [Admin: POPRAVEK (stari docx napačno D/N): v kodi je to besedilni niz (PIN koda), ne D/N!]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "PAYTENAROSPACKAGE",
+    "platforma": "Android/iOS",
+    "privzeto": "ime paketa",
+    "tip": "STRING",
+    "opis": "Zagotavlja pravilen povratek v blagajno po zaključenem plačilu v Payten. [Admin: Za RosKasa Android: si.ros.RosKasa (v starem Delphi: si.ros.RosKasaLight2).]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "PAYTENASTORNO",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča storno kartične transakcije neposredno prek Payten aplikacije. [Admin: Deluje pri PAYTENA=D.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "PRINTEROPTIPOS32",
+    "platforma": "Android/iOS",
+    "privzeto": "ime BT tiskalnika (InnerPrinter)",
+    "tip": "STRING",
+    "opis": "Omogoča tiskanje na vgrajeni termični tiskalnik mobilne blagajne. [Admin: POPRAVEK: v Delphi je Android/iOS; za OptiPos/Sunmi vnesi InnerPrinter (nastavi na napravi).]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "RECOVERTAPON",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N/avto pri WPI 2.x)",
+    "tip": "BOOL_DN",
+    "opis": "Če se povezava med kartičnim plačilom prekine, blagajna preveri zadnjo transakcijo v TapOn. [Admin: Avtomatsko se vklopi pri SIXTAPWPI_VERSION 2.x (in nastavi WPI 2.2); priporočeno D.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAP",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča brezstično kartično plačevanje na Android napravi prek Worldline TapOn aplikacije. [Admin: Avtomatsko izklopi ICEPOS, SIXPAY in PAYTENA.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAPPRINT",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Po kartičnem plačilu prek TapOn natisne bančni slip na tiskalniku blagajne. [Admin: Uskladi s PRINTAMSLIPNARACUN (brez rezanja med računom in slipom).]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAPSTATUS",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Prikazuje status povezave/transakcije Worldline TapOn. [Admin: RosKasa Android podpira SIXTAP_STATUS in SIXTAPSTATUS.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAPSTORNO",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omogoča storno kartičnega plačila prek aplikacije Worldline TapOn. [Admin: Uskladi s SIXTAPSTORNOZADNJI in pravicami operaterjev.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAPSTORNOZADNJI",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Omeji kartični storno v TapOn izključno na zadnjo izvedeno transakcijo. [Admin: Varnostna omejitev pri SIXTAPSTORNO=D.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAPWPI_VERSION",
+    "platforma": "Android/iOS",
+    "privzeto": "verzija (npr. 2.2)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Pri verziji 2.x (npr. 2.1, 2.2) samodejno vklopi RECOVERTAPON=D.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAP_AUTO_LAST",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Ob vrnitvi iz TapOn brez odgovora blagajna sama preveri izid zadnje transakcije. [Admin: Uporabi skupaj s SIXTAP=D in WPI 2.2 za zanesljivo knjiženje plačil.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAP_DEBUG",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Vklopi začasno ob diagnostiki TapOn intentov in JSON odgovorov.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAP_FORMAT",
+    "platforma": "Android/iOS",
+    "privzeto": "format (npr. JSON)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Pusti prazno za privzeti format ali nastavi po navodilu Worldline integracije.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAP_MANUAL_LAST",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Če TapOn ne vrne odgovora, operater s klikom na tipko Tap On preveri zadnjo transakcijo. [Admin: Ob težavah \"Test tiskanja\" počisti shranjen SESSION_ID; glej komentar v globals.pas.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "SIXTAP_STATUS",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Prikaže dodatne informacije o statusu TapOn transakcije. [Admin: RosKasa Android parameter za nadzor stanja TapOn.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "TAPONRECOVERINTENT",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Izboljša obnovitev rezultata plačila, če Android zapre aplikacijo v ozadju. [Admin: Nastavi D na novejših Android napravah (izklopi stari intent recovery).]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "TAPONRECOVERLOGOUT",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Po uspešni obnovitvi prekinjene TapOn transakcije se operater samodejno odjavi. [Admin: Varnostna nastavitev za skupne naprave.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "TIMEOUTCONNECT",
+    "platforma": "Android/iOS",
+    "privzeto": "ms (10000)",
+    "tip": "STRING",
+    "opis": "Določa, koliko sekund aplikacija čaka na povezavo s strežnikom pred napako. [Admin: Privzeto 10000 ms (10 s); na slabem Wi-Fi lahko povečaš na 15000 ms.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "TIMEOUTRECEIVE",
+    "platforma": "Android/iOS",
+    "privzeto": "ms (30000)",
+    "tip": "STRING",
+    "opis": "Določa, koliko časa aplikacija čaka na odgovor strežnika (npr. pri obračunu ali FURS). [Admin: Privzeto 30000 ms (30 s).]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "TIMEOUTSEND",
+    "platforma": "Android/iOS",
+    "privzeto": "ms (20000)",
+    "tip": "STRING",
+    "opis": "Določa največji čas pošiljanja podatkov na strežnik. [Admin: Privzeto 20000 ms (20 s).]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "TIMERENABLEEKRAN",
+    "platforma": "Android/iOS",
+    "privzeto": "ms (10000)",
+    "tip": "STRING",
+    "opis": "Preprečuje trajno zamrznitev gumbov, če se strežniški klic zatakne. [Admin: Privzeto 10000 ms (10 s); po tem času se zaslon samodejno ponovno omogoči.]"
+  },
+  {
+    "sekcija": "Android / iOS parametri (RosKasa Android in Delphi Mobile)",
+    "kljuc": "TISKANJEPAVZA",
+    "platforma": "Android/iOS",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "Med izpisom kopije ali slipa se blagajna ustavi in počaka na potrditev za trganje papirja. [Admin: V Java privzeto D (v Delphi privzeto N, zato vedno eksplicitno nastavi D ali N na napravi).]"
+  },
+  {
+    "sekcija": "AI glasovno naročanje (RosKasa Android)",
+    "kljuc": "AI_ENABLED",
+    "platforma": "RosKasa Android",
+    "privzeto": "D/N (N)",
+    "tip": "BOOL_DN",
+    "opis": "Na zaslonu naročil prikaže gumb za glasovno narekovanje naročil (AI asistent). [Admin: Zahteva veljaven AI_GEMINI_API_KEY in dovoljenje za mikrofon na Android napravi.]"
+  },
+  {
+    "sekcija": "AI glasovno naročanje (RosKasa Android)",
+    "kljuc": "AI_GEMINI_API_KEY",
+    "platforma": "RosKasa Android",
+    "privzeto": "API ključ",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja (skriti tehnični ključ). [Admin: Vnesi veljaven Gemini API ključ; hrani ga varno (zaupen podatek!).]"
+  },
+  {
+    "sekcija": "AI glasovno naročanje (RosKasa Android)",
+    "kljuc": "AI_GEMINI_MODEL",
+    "platforma": "RosKasa Android",
+    "privzeto": "ime modela (gemini-3.8-flash)",
+    "tip": "STRING",
+    "opis": "Brez vpliva na delo operaterja. [Admin: Privzeto gemini-3.8-flash; omogoča menjavo modela brez posodobitve APK.]"
+  },
+  {
+    "sekcija": "AI glasovno naročanje (RosKasa Android)",
+    "kljuc": "AI_LANG",
+    "platforma": "RosKasa Android",
+    "privzeto": "auto / sl / en (auto)",
+    "tip": "STRING",
+    "opis": "Določa, v katerem jeziku natakar narekuje naročila AI asistentu. [Admin: Privzeto auto (samodejna zaznava); za najboljšo natančnost v SLO lokalu nastavi sl.]"
+  },
+  {
+    "sekcija": "AI glasovno naročanje (RosKasa Android)",
+    "kljuc": "AI_LIVE_AUDIO_MODE",
+    "platforma": "RosKasa Android",
+    "privzeto": "vad / push / live_ws (vad)",
+    "tip": "STRING",
+    "opis": "vad = samodejno zazna pavzo govora; push = drži za govor; live_ws = neprekinjen tok. [Admin: Privzeto vad (najbolj zanesljivo v hrupnem lokalu in na Wi-Fi).]"
+  },
+  {
+    "sekcija": "AI glasovno naročanje (RosKasa Android)",
+    "kljuc": "AI_TTS_ENABLED",
+    "platforma": "RosKasa Android",
+    "privzeto": "D/N (D)",
+    "tip": "BOOL_DN",
+    "opis": "AI asistent na glas potrdi prepoznano naročilo ali zastavi kratko vprašanje. [Admin: Privzeto D; nastavi N v hrupnem okolju ali brez slušalke.]"
+  },
+  {
+    "sekcija": "AI glasovno naročanje (RosKasa Android)",
+    "kljuc": "AI_VAD_SILENCE_MS",
+    "platforma": "RosKasa Android",
+    "privzeto": "350–5000 ms (700)",
+    "tip": "STRING",
+    "opis": "Določa, koliko milisekund tišine pomeni, da je natakar končal narekovanje. [Admin: Privzeto 700 ms (dovoljeno 350–5000 ms); povečaj (npr. 1200 ms), če prekinja prehitro.]"
+  },
+  {
+    "sekcija": "Zastareli ali preseljeni parametri (iz stare dokumentacije)",
+    "kljuc": "SLIPPOSICE",
+    "platforma": "Windows (zastarelo)",
+    "privzeto": "D/N",
+    "tip": "BOOL_DN",
+    "opis": "Parameter v trenutni verziji aplikacije ni več v uporabi. [Admin: Nadomeščeno s POSICEPRINT / POSICEBREZSLIP; odstrani iz MOBINI.]"
+  },
+  {
+    "sekcija": "Zastareli ali preseljeni parametri (iz stare dokumentacije)",
+    "kljuc": "TABFUNKCIJE",
+    "platforma": "Universal (zastarelo)",
+    "privzeto": "D/N",
+    "tip": "BOOL_DN",
+    "opis": "Parameter v trenutni verziji aplikacije ni več v uporabi. [Admin: Ne bere se več v globals.pas niti v Globals.java; lahko odstraniš iz MOBINI.]"
+  },
+  {
+    "sekcija": "Zastareli ali preseljeni parametri (iz stare dokumentacije)",
+    "kljuc": "TIPKE_POS_ID",
+    "platforma": "Universal (MobileSetup)",
+    "privzeto": "ID",
+    "tip": "INT",
+    "opis": "Določa komplet hitrih tipk prodajnega mesta. [Admin: Primarno polje v tabeli MobileSetup; v MOBINI se kot fallback bere POMTIPKE_POS_ID.]"
+  },
+  {
+    "sekcija": "Zastareli ali preseljeni parametri (iz stare dokumentacije)",
+    "kljuc": "VKR",
+    "platforma": "Universal (prioriteta)",
+    "privzeto": "D/N",
+    "tip": "BOOL_DN",
+    "opis": "Uporaba vezane knjige računov je odvisna od pravice uporabnika. [Admin: Ne bere se iz MOBINI; nastavi prek prioritete \"Vezana knjiga računov (VKR)\".]"
+  }
+]

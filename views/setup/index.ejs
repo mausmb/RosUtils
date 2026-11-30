@@ -1,0 +1,457 @@
+<div class="p-4 max-w-6xl mx-auto w-full space-y-4 text-xs" x-data="setupPageController('<%= cfg.dbType || 'ORACLE' %>')">
+  <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+    <div>
+      <h1 class="text-base font-bold text-slate-800">🔌 Nastavitve okolja `RosUtils` (Oracle / MS SQL uporabniki, Prijava & Gemini API)</h1>
+      <p class="text-[11px] text-slate-500">
+        Konfiguracija `config/config.json`: poljubni Oracle in MS SQL uporabniki, ciljna baza za `ROSUTIL_SQL` (privzeto <code>GASTRO</code>, preklopno na <code>DBRECEPC</code>), lokalni skrbniki in Gemini API.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <form action="/setup/reload-config" method="POST" class="inline">
+        <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold" title="Prebere ročne spremembe iz datoteke config.json in na novo vzpostavi DB povezave">
+          🔄 Osveži iz `config.json`
+        </button>
+      </form>
+      <a href="/kronologija" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">→ Na delovni prostor</a>
+      <% if (!currentUser) { %>
+        <a href="/login" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold">🔑 Prijava</a>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (okMsg) { %>
+    <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-2.5 rounded-xl font-medium">✅ <%= okMsg %></div>
+  <% } %>
+  <% if (errMsg) { %>
+    <div class="bg-rose-50 border border-rose-300 text-rose-900 px-4 py-2.5 rounded-xl font-medium">⚠️ <%= errMsg %></div>
+  <% } %>
+  <% if (!dbReady && lastDbError) { %>
+    <div class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 rounded-xl">ℹ️ Stanje DB povezave: <code><%= lastDbError %></code></div>
+  <% } %>
+
+  <!-- 1. SPLOŠNE NASTAVITVE, ORACLE / MS SQL PRIVZETE VREDNOSTI IN GEMINI API KEY -->
+  <form action="/setup/save-general" method="POST" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+    <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">1. Privzeti tip baze, Vloge baz, Oracle / MS SQL gonilnik in Google Gemini API</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Privzeti tip podatkovne baze</label>
+        <select name="dbType" x-model="globalDbType" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white font-semibold">
+          <option value="ORACLE">ORACLE (EE8MSWIN1250)</option>
+          <option value="MSSQL">MS SQL Server (CP1250)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Primarna podatkovna baza</label>
+        <select name="primaryDataDbAlias" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white">
+          <% aliases.forEach(function(a) { %>
+            <option value="<%= a.alias %>" <%= (cfg.primaryDataDbAlias || 'GASTRO') === a.alias ? 'selected' : '' %>><%= a.alias %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Baza za `ROSUTIL_SQL` (shranjene poizvedbe)</label>
+        <select name="savedQueriesDbAlias" class="w-full border border-indigo-300 rounded-lg px-2.5 py-1.5 font-mono bg-indigo-50/40">
+          <% aliases.forEach(function(a) { %>
+            <option value="<%= a.alias %>" <%= (cfg.savedQueriesDbAlias || 'GASTRO') === a.alias ? 'selected' : '' %>><%= a.alias %></option>
+          <% }); %>
+        </select>
+        <span class="text-[10px] text-slate-400">V 1. fazi privzeto `GASTRO`, nastavljivo na `DBRECEPC`.</span>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Baza za prijavo `OSEBJE`</label>
+        <select name="authDbAlias" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white">
+          <% aliases.forEach(function(a) { %>
+            <option value="<%= a.alias %>" <%= (cfg.authDbAlias || 'GASTRO') === a.alias ? 'selected' : '' %>><%= a.alias %></option>
+          <% }); %>
+        </select>
+      </div>
+    </div>
+
+    <!-- ORACLE CLIENT IN PRIVZETI MS SQL SERVER LOGIN -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+      <!-- Oracle blok -->
+      <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+        <div class="font-bold text-slate-700 text-[11px] uppercase tracking-wide">🔶 Oracle Client nastavitve (`EE8MSWIN1250`)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Način odjemalca</label>
+            <select name="oracleClientMode" class="w-full border border-slate-300 rounded px-2 py-1 font-mono bg-white text-[11px]">
+              <option value="64bit" <%= (cfg.oracle?.clientMode || '64bit') === '64bit' ? 'selected' : '' %>>64-bit Instant Client (11g+)</option>
+              <option value="thin" <%= cfg.oracle?.clientMode === 'thin' ? 'selected' : '' %>>Thin (brez DLL, 12c+)</option>
+              <option value="32bit" <%= cfg.oracle?.clientMode === '32bit' ? 'selected' : '' %>>32-bit Client (samo x86 Node)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Pot do 64-bit `instantclient_19_24`</label>
+            <input type="text" name="oracleClientPath64" value="<%= cfg.oracle?.clientPath64 || '' %>" class="w-full border border-slate-300 rounded px-2 py-1 font-mono text-[11px]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Oracle `TNS_ADMIN` (`tnsnames.ora` mapa)</label>
+          <input type="text" name="oracleTnsAdmin" value="<%= cfg.oracle?.tnsAdmin || '' %>" class="w-full border border-slate-300 rounded px-2 py-1 font-mono text-[11px]" />
+        </div>
+      </div>
+
+      <!-- MS SQL Server blok (Privzeti MS SQL User / Pass!) -->
+      <div class="bg-blue-50/40 border border-blue-200 rounded-lg p-3 space-y-2">
+        <div class="font-bold text-blue-900 text-[11px] uppercase tracking-wide">🔷 Privzeti MS SQL Server & Skupni MS SQL User/Pass</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Privzeti MS SQL Host (`server` ali `server\instance`)</label>
+            <input type="text" name="mssqlGlobalHost" value="<%= cfg.mssql?.host || 'localhost' %>" placeholder="localhost" class="w-full border border-slate-300 rounded px-2 py-1 font-mono text-[11px] bg-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">MS SQL Port</label>
+            <input type="number" name="mssqlGlobalPort" value="<%= cfg.mssql?.port || 1433 %>" class="w-full border border-slate-300 rounded px-2 py-1 font-mono text-[11px] bg-white" />
+          </div>
+          <div class="flex items-end pb-1">
+            <label class="inline-flex items-center gap-1.5 text-[11px]">
+              <input type="checkbox" name="mssqlEncrypt" value="1" <%= cfg.mssql?.encrypt ? 'checked' : '' %> />
+              <span>TLS Encrypt</span>
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Privzeti MS SQL User (npr. `sa`)</label>
+            <input type="text" name="mssqlGlobalUser" value="<%= cfg.mssql?.user || '' %>" placeholder="sa" class="w-full border border-slate-300 rounded px-2 py-1 font-mono text-[11px] bg-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Privzeto MS SQL Geslo</label>
+            <input type="password" name="mssqlGlobalPassword" value="<%= cfg.mssql?.password ? '********' : '' %>" placeholder="MS SQL geslo" class="w-full border border-slate-300 rounded px-2 py-1 font-mono text-[11px] bg-white" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GEMINI API IN SPLOŠNE OMEJITVE -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">
+          Google `GEMINI_API_KEY`
+          <% if (envKeyPresent) { %><span class="text-emerald-600">(aktiven iz `.env`)</span><% } %>
+        </label>
+        <input
+          type="password"
+          name="geminiApiKey"
+          placeholder="<%= maskedGeminiKey || 'AIzaSy...' %>"
+          class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono"
+        />
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Privzeti Gemini model</label>
+        <input
+          type="text"
+          name="geminiModel"
+          value="<%= cfg.geminiModel || 'gemini-3.8-flash' %>"
+          class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono"
+        />
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nabor modelov v izbirniku</label>
+        <input
+          type="text"
+          name="allowedModelsCsv"
+          value="<%= (cfg.geminiAllowedModels || ['gemini-3.8-flash', 'gemini-3.8-pro', 'gemini-2.5-pro']).join(', ') %>"
+          class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">SQL vrstic</label>
+          <input type="number" name="sqlMaxRowsDefault" value="<%= cfg.sqlMaxRowsDefault || 500 %>" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Idle izklop (m)</label>
+          <input type="number" name="idleShutdownMin" value="<%= cfg.idleShutdownMin ?? 120 %>" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-mono" />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-2">
+      <label class="inline-flex items-center gap-2 font-medium text-slate-700">
+        <input type="checkbox" name="aiAssistantEnabled" value="1" <%= cfg.aiAssistantEnabled !== false ? 'checked' : '' %> />
+        <span>Vklopi AI Chat Bot pomočnika</span>
+      </label>
+      <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg">
+        💾 Shrani splošne nastavitve
+      </button>
+    </div>
+  </form>
+
+  <!-- 2. UPRAVLJANJE POSAMEZNIH ORACLE / MS SQL UPORABNIKOV IN POVEZAV -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+      <div>
+        <h2 class="text-sm font-bold text-slate-800">2. Podatkovne povezave (posamezni Oracle ali MS SQL uporabniki)</h2>
+        <p class="text-[11px] text-slate-500">
+          Gumb <strong>Testiraj</strong> preizkusi vrednosti, ki so trenutno vpisane v poljih posamezne kartice (ali shranjeno geslo v <code>config.json</code>, če polje za geslo pustite na <code>********</code>).
+        </p>
+      </div>
+    </div>
+
+    <template x-if="testBanner.text">
+      <div
+        class="p-3 rounded-xl font-mono text-xs border flex items-center justify-between gap-2"
+        :class="testBanner.ok ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-rose-950 text-rose-200 border-rose-700'"
+      >
+        <span x-text="testBanner.text"></span>
+        <button type="button" @click="testBanner.text = ''" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+    </template>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <% aliases.forEach(function(al) {
+           const rawConn = (cfg.connections && cfg.connections[al.alias]) || {};
+           const initConnType = rawConn.dbType || '';
+           const initSameAs = rawConn.sameAs || '';
+      %>
+        <form
+          action="/setup/save-connection"
+          method="POST"
+          class="border border-slate-200 rounded-xl p-3.5 space-y-2.5 bg-slate-50/60"
+          x-data="{
+            connDbType: '<%= initConnType %>',
+            sameAs: '<%= initSameAs %>',
+            testing: false,
+            get effectiveType() { return this.connDbType || globalDbType; }
+          }"
+        >
+          <input type="hidden" name="alias" value="<%= al.alias %>" />
+
+          <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2">
+            <div class="font-mono font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full <%= al.ready ? 'bg-emerald-500' : 'bg-amber-400' %>"></span>
+              <span class="text-sm"><%= al.alias %></span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700" x-text="effectiveType"></span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                :disabled="testing"
+                @click="testCardConnection($el.closest('form'), (v) => testing = v)"
+                class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 text-[11px] font-semibold transition"
+                x-text="testing ? 'Testiram...' : '🧪 Testiraj'"
+              ></button>
+              <button type="submit" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition">
+                💾 Shrani
+              </button>
+              <% if (!['GASTRO', 'DBRECEPC', 'DBFAKT', 'DBGKSK'].includes(al.alias)) { %>
+                <button
+                  type="submit"
+                  formaction="/setup/delete-connection"
+                  onclick="return confirm('Odstranim povezavo <%= al.alias %>?')"
+                  class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px]"
+                  title="Izbriši povezavo"
+                >🗑️</button>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Izbira sameAs + Tip baze na posamezni povezavi -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Deli povezavo (`sameAs`)</label>
+              <select name="sameAs" x-model="sameAs" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono bg-white text-[11px]">
+                <option value="">— Lastni uporabnik / baza —</option>
+                <% aliases.filter(x => x.alias !== al.alias).forEach(function(other) { %>
+                  <option value="<%= other.alias %>">Enako kot <%= other.alias %></option>
+                <% }); %>
+              </select>
+            </div>
+
+            <div x-show="!sameAs">
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Tip te povezave</label>
+              <select name="connDbType" x-model="connDbType" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono bg-white text-[11px]">
+                <option value="">Privzeto (<span x-text="globalDbType"></span>)</option>
+                <option value="ORACLE">ORACLE</option>
+                <option value="MSSQL">MSSQL</option>
+              </select>
+            </div>
+          </div>
+
+          <template x-if="sameAs">
+            <div class="bg-indigo-50/70 border border-indigo-200 text-indigo-900 rounded-lg px-3 py-2 text-[11px]">
+              🔗 Ta povezava uporablja isti priklop in geslo kot <strong class="font-mono" x-text="sameAs"></strong>. Za ločenega uporabnika zgoraj izberite <em>"— Lastni uporabnik / baza —"</em>.
+            </div>
+          </template>
+
+          <!-- ORACLE POLJA -->
+          <div x-show="!sameAs && effectiveType === 'ORACLE'" class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Oracle TNS / ConnectString</label>
+              <input type="text" name="connectString" list="tns-list" value="<%= rawConn.connectString || 'ROS' %>" placeholder="ROS ali host:1521/ORCL" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Oracle User (npr. GASTS)</label>
+              <input type="text" name="user" value="<%= rawConn.user || '' %>" placeholder="GASTS" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Oracle Geslo</label>
+              <input type="password" name="password" value="<%= rawConn.password ? '********' : '' %>" placeholder="Vnesite geslo" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+            </div>
+          </div>
+
+          <!-- MS SQL POLJA (VKLJUČNO Z MS SQL USER IN MS SQL GESLOM!) -->
+          <div x-show="!sameAs && effectiveType === 'MSSQL'" class="space-y-2 pt-0.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">MS SQL Host / Instance</label>
+                <input type="text" name="host" value="<%= rawConn.host || cfg.mssql?.host || 'localhost' %>" placeholder="localhost" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">MS SQL Port</label>
+                <input type="number" name="port" value="<%= rawConn.port || cfg.mssql?.port || 1433 %>" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">MS SQL Baza (`Database`)</label>
+                <input type="text" name="database" value="<%= rawConn.database || '' %>" placeholder="npr. GASTRO" class="w-full border border-slate-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-blue-800 mb-0.5">MS SQL User (prazno = privzeti iz točke 1)</label>
+                <input type="text" name="mssqlUser" value="<%= rawConn.mssqlUser || '' %>" placeholder="<%= cfg.mssql?.user ? ('Privzeto: ' + cfg.mssql.user) : 'npr. sa' %>" class="w-full border border-blue-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-blue-800 mb-0.5">MS SQL Geslo (prazno = privzeto iz točke 1)</label>
+                <input type="password" name="mssqlPassword" value="<%= rawConn.mssqlPassword ? '********' : '' %>" placeholder="MS SQL geslo" class="w-full border border-blue-300 rounded-lg px-2 py-1 font-mono text-[11px] bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <% if (al.error) { %>
+            <div class="text-[10px] font-mono text-rose-700 bg-rose-50 border border-rose-200 rounded px-2 py-1"><%= al.error %></div>
+          <% } %>
+        </form>
+      <% }); %>
+    </div>
+
+    <!-- DODAJANJE NOVEGA ORACLE ALI MS SQL UPORABNIKA -->
+    <form
+      action="/setup/save-connection"
+      method="POST"
+      class="border border-dashed border-indigo-300 bg-indigo-50/40 rounded-xl p-3.5 space-y-2.5"
+      x-data="{ newType: globalDbType }"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-bold text-indigo-950">➕ Dodaj novega Oracle ali MS SQL uporabnika / bazo (npr. `WELLNESS`, `HIS`, `MSSQL_BLAG`)</div>
+        <select name="connDbType" x-model="newType" class="border border-indigo-300 rounded-lg px-2.5 py-1 font-mono bg-white font-semibold">
+          <option value="ORACLE">ORACLE uporabnik</option>
+          <option value="MSSQL">MS SQL uporabnik / baza</option>
+        </select>
+      </div>
+
+      <fieldset :disabled="newType !== 'ORACLE'" x-show="newType === 'ORACLE'" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <input type="text" name="alias" placeholder="Alias (npr. WELLNESS)" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+        <input type="text" name="connectString" list="tns-list" placeholder="TNS (npr. ROS)" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+        <input type="text" name="user" placeholder="Oracle User" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+        <input type="password" name="password" placeholder="Oracle Geslo" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-3 py-1.5">+ Dodaj Oracle</button>
+      </fieldset>
+
+      <fieldset :disabled="newType !== 'MSSQL'" x-show="newType === 'MSSQL'" class="grid grid-cols-1 sm:grid-cols-7 gap-2">
+        <input type="text" name="alias" placeholder="Alias (npr. MSSQL_KASA)" required class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+        <input type="text" name="host" value="<%= cfg.mssql?.host || 'localhost' %>" placeholder="MS SQL Host" class="border border-slate-300 rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+        <input type="number" name="port" value="<%= cfg.mssql?.port || 1433 %>" placeholder="1433" class="border border-slate-300 rounded-lg px-2 py-1.5 font-mono bg-white" />
+        <input type="text" name="database" placeholder="Database" required class="border border-slate-300 rounded-lg px-2 py-1.5 font-mono bg-white" />
+        <input type="text" name="mssqlUser" placeholder="MS SQL User (npr. sa)" class="border border-blue-300 rounded-lg px-2.5 py-1.5 font-mono bg-white" />
+        <input type="password" name="mssqlPassword" placeholder="MS SQL Geslo" class="border border-blue-300 rounded-lg px-2 py-1.5 font-mono bg-white" />
+        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-3 py-1.5">+ Dodaj MS SQL</button>
+      </fieldset>
+    </form>
+
+    <datalist id="tns-list">
+      <% (tnsAliases || []).forEach(function(t) { %>
+        <option value="<%= t %>"></option>
+      <% }); %>
+    </datalist>
+  </div>
+
+  <!-- 3. LOKALNI SERVISNI SKRBNIKI V CONFIG.JSON -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3">
+    <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">3. Lokalni servisni skrbniki v `config.json` (poleg prijave prek `OSEBJE`)</h2>
+    <p class="text-[11px] text-slate-500">
+      Omogoča prijavo serviserja tudi takrat, ko v bazi naročnika niste vpisani v tabelo <code>OSEBJE</code> ali baza še ni dosegljiva. Gesla so zgoščena z <code>BCrypt</code> (NFKC).
+    </p>
+
+    <div class="divide-y divide-slate-100 border border-slate-200 rounded-lg">
+      <% ((cfg.auth && cfg.auth.localAdmins) || []).forEach(function(adm) { %>
+        <div class="px-3 py-2 flex items-center justify-between">
+          <div>
+            <span class="font-mono font-bold text-slate-800"><%= adm.username %></span>
+            <span class="text-slate-500 ml-2">(<%= adm.naziv || '-' %>, privzeti OSEBA_ID=<%= adm.defaultOsebaId ?? 9999 %>)</span>
+            <span class="ml-2 text-[10px] px-1.5 py-0.5 rounded <%= adm.passwordHash ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' %>">
+              <%= adm.passwordHash ? 'BCrypt geslo nastavljeno' : 'Geslo še ni nastavljeno (uporabite admin/admin ali nastavite spodaj)' %>
+            </span>
+          </div>
+          <form action="/setup/delete-local-admin" method="POST">
+            <input type="hidden" name="username" value="<%= adm.username %>" />
+            <button type="submit" class="text-rose-600 hover:underline text-[11px]">Odstrani</button>
+          </form>
+        </div>
+      <% }); %>
+    </div>
+
+    <form action="/setup/save-local-admin" method="POST" class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1">
+      <input type="text" name="username" placeholder="Uporabniško ime (npr. servis)" required class="border border-slate-300 rounded px-2.5 py-1.5 font-mono" />
+      <input type="password" name="password" placeholder="Novo geslo" required class="border border-slate-300 rounded px-2.5 py-1.5" />
+      <input type="text" name="naziv" placeholder="Naziv (npr. ROS Servis)" class="border border-slate-300 rounded px-2.5 py-1.5" />
+      <input type="number" name="defaultOsebaId" value="9999" placeholder="OSEBA_ID (9999)" class="border border-slate-300 rounded px-2.5 py-1.5 font-mono" />
+      <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg px-3 py-1.5">💾 Shrani skrbnika</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  function setupPageController(initialDbType) {
+    return {
+      globalDbType: initialDbType || 'ORACLE',
+      testBanner: { ok: true, text: '' },
+
+      async testCardConnection(formEl, setBusy) {
+        if (!formEl) return;
+        setBusy(true);
+        this.testBanner = { ok: true, text: '' };
+        try {
+          const fd = new FormData(formEl);
+          const payload = { inlineTest: '1', dbType: this.globalDbType };
+          fd.forEach(function (val, key) {
+            payload[key] = val;
+          });
+
+          const resp = await fetch('/setup/test-connection', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            throw new Error(data.error || 'Povezava ni uspela.');
+          }
+          const via = data.viaSameAs ? ' (prek ' + data.viaSameAs + ')' : '';
+          const ver = data.result?.version || JSON.stringify(data.result || {});
+          this.testBanner = {
+            ok: true,
+            text: '✅ ' + data.alias + via + ': ' + ver
+          };
+        } catch (err) {
+          this.testBanner = {
+            ok: false,
+            text: '❌ ' + (err.message || String(err))
+          };
+        } finally {
+          setBusy(false);
+        }
+      }
+    };
+  }
+</script>

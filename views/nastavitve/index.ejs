@@ -1,0 +1,933 @@
+<div
+  class="flex-1 flex flex-col min-h-0 p-3 sm:p-4 gap-3"
+  x-data="nastavitveExplorer()"
+  x-init="init()"
+>
+  <!-- ZGORNJA KONTROLNA VRSTICA NASTAVITEV -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2.5 shrink-0">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+          <span>🎛️ Nastavitve in AI pomočnik za parametre (`*INI` & `MOBINI`)</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200" x-text="items.length + ' parametrov'"></span>
+        </h1>
+        <p class="text-[11px] text-slate-500">
+          Iščite po pomenu v opisu ali po ključu (npr. <code>cenike</code>, <code>cena2</code>, <code>furs</code>) ročno ali z vprašanjem v desnem AI klepetu.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div
+          x-show="isMobiniSource"
+          x-cloak
+          class="inline-flex rounded-lg border border-indigo-300 bg-indigo-50 p-0.5 text-xs font-semibold"
+        >
+          <button
+            type="button"
+            @click="switchViewMode('grid')"
+            class="px-2.5 py-1 rounded-md transition"
+            :class="viewMode === 'grid' ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-800 hover:bg-indigo-100'"
+          >
+            📋 Grid
+          </button>
+          <button
+            type="button"
+            @click="switchViewMode('json')"
+            class="px-2.5 py-1 rounded-md font-mono transition"
+            :class="viewMode === 'json' ? 'bg-slate-900 text-emerald-300 shadow-sm' : 'text-indigo-800 hover:bg-indigo-100'"
+            title="Expertni JSON urejevalnik za MOBINI (copy-paste, preimenovanje, diff predogled)"
+          >
+            { } JSON (Expert)
+          </button>
+        </div>
+        <button
+          type="button"
+          @click="openNewParamModal()"
+          class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+        >
+          ➕ Nov parameter
+        </button>
+        <button
+          type="button"
+          @click="showRegistryModal = true"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+        >
+          🗂️ Register INI tabel (<span x-text="sources.length"></span>)
+        </button>
+        <button
+          type="button"
+          @click="exportItems('xlsx')"
+          class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium transition"
+        >
+          📊 XLSX
+        </button>
+        <button
+          type="button"
+          @click="exportItems('csv')"
+          class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium transition"
+        >
+          📄 CSV (1250)
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTRI VIR / PROFIL / ISKANJE -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end pt-1">
+      <div class="md:col-span-4">
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Vir nastavitev (Tabela / DB User)</label>
+        <select
+          x-model="selectedSourceId"
+          @change="onSourceChange()"
+          class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="ALL">🌐 Vsi aktivni viri (*INI + Kasa MOBINI)</option>
+          <template x-for="src in activeSources" :key="src.id">
+            <option :value="src.id" x-text="src.naziv + ' [' + src.dbAlias + ']'"></option>
+          </template>
+        </select>
+      </div>
+
+      <div class="md:col-span-3" x-show="selectedSourceId !== 'ALL'">
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Profil (`SETUP_ID` / Prodajno mesto / Naprava)</label>
+        <select
+          x-model="selectedProfileId"
+          @change="loadParameters(); if (isMobiniSource && viewMode === 'json') loadRawMobiniJson()"
+          class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:border-indigo-500 focus:outline-none"
+        >
+          <template x-for="p in profiles" :key="p.id">
+            <option :value="p.id" x-text="p.label"></option>
+          </template>
+        </select>
+      </div>
+
+      <div class="md:col-span-2" x-show="currentSource && currentSource.clobColumns && currentSource.clobColumns.length > 1">
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">CLOB stolpec</label>
+        <select
+          x-model="selectedClobCol"
+          @change="loadParameters(); if (isMobiniSource && viewMode === 'json') loadRawMobiniJson()"
+          class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-mono"
+        >
+          <template x-for="c in (currentSource?.clobColumns || [])" :key="c">
+            <option :value="c" x-text="c"></option>
+          </template>
+        </select>
+      </div>
+
+      <div :class="selectedSourceId === 'ALL' ? 'md:col-span-8' : 'md:col-span-5'">
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Iskanje po ključu in opisu (podpira sklanjatve, npr. "cenike", "cena2")</label>
+        <div class="flex gap-1.5">
+          <input
+            type="text"
+            x-model="searchQuery"
+            @keydown.enter.prevent="loadParameters()"
+            placeholder="Vpišite pojem ali ime parametra (npr. cenike, cena2, davčna, rok dobave)..."
+            class="flex-1 text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 focus:border-indigo-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            @click="loadParameters()"
+            class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-lg transition shrink-0"
+          >
+            🔍 Išči
+          </button>
+          <button
+            type="button"
+            x-show="searchQuery"
+            @click="searchQuery = ''; loadParameters()"
+            class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs rounded-lg transition shrink-0"
+            title="Počisti iskanje"
+          >✕</button>
+        </div>
+      </div>
+    </div>
+
+    <template x-if="warnings.length > 0">
+      <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 text-[11px] text-amber-900 space-y-0.5">
+        <template x-for="(w, idx) in warnings" :key="idx">
+          <div x-text="'ℹ️ ' + w"></div>
+        </template>
+      </div>
+    </template>
+  </div>
+
+  <!-- EXPERTNI JSON UREJEVALNIK (SAMO ZA MOBINI VIRE) -->
+  <div
+    x-show="isMobiniSource && viewMode === 'json'"
+    x-cloak
+    class="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-0 p-3 gap-2.5"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-slate-100 pb-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-slate-900 text-emerald-300 font-mono font-bold text-[11px]">
+          { } <span x-text="(currentSource?.tableName || 'MOBINI') + '.' + (selectedClobCol || 'MOBINI') + ' (ID=' + selectedProfileId + ')'"></span>
+        </span>
+        <span
+          class="text-[11px] font-semibold px-2 py-0.5 rounded"
+          :class="jsonEditor.syntaxError ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'"
+          x-text="jsonEditor.syntaxError ? ('❌ ' + jsonEditor.syntaxError) : ('✅ Veljaven JSON (' + jsonEditor.itemCount + ' parametrov)')"
+        ></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          @click="formatMobiniJson()"
+          class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium"
+        >
+          ✨ Formatiraj
+        </button>
+        <button
+          type="button"
+          @click="copyMobiniJson()"
+          class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium"
+        >
+          📋 Kopiraj JSON
+        </button>
+        <button
+          type="button"
+          @click="insertMobiniSnippet()"
+          class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-semibold"
+          title="Vstavi prazen element { naziv, vrednost, opis } za hitro urejanje"
+        >
+          ➕ Vstavi šablono
+        </button>
+        <button
+          type="button"
+          @click="loadRawMobiniJson()"
+          class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium"
+          title="Ponovno naloži iz baze (zavrzi lokalne spremembe)"
+        >
+          ↻ Osveži iz baze
+        </button>
+        <button
+          type="button"
+          :disabled="Boolean(jsonEditor.syntaxError) || jsonEditor.saving"
+          @click="previewMobiniJsonDiff()"
+          class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-semibold"
+        >
+          🔍 1. Preveri diff
+        </button>
+        <button
+          type="button"
+          x-show="jsonEditor.diff"
+          :disabled="Boolean(jsonEditor.syntaxError) || jsonEditor.saving"
+          @click="saveRawMobiniJson()"
+          class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold"
+        >
+          💾 2. Potrdi in shrani JSON
+        </button>
+      </div>
+    </div>
+
+    <template x-if="jsonEditor.okMsg">
+      <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-lg px-3 py-2 text-xs font-medium shrink-0" x-text="'✅ ' + jsonEditor.okMsg"></div>
+    </template>
+    <template x-if="jsonEditor.errMsg">
+      <div class="bg-rose-50 border border-rose-300 text-rose-900 rounded-lg px-3 py-2 text-xs font-medium shrink-0" x-text="'⚠️ ' + jsonEditor.errMsg"></div>
+    </template>
+
+    <!-- PREDOGLED SPREMEMB (DIFF) -->
+    <template x-if="jsonEditor.diff">
+      <div class="bg-amber-50 border border-amber-300 rounded-lg p-3 text-xs space-y-1.5 max-h-40 overflow-y-auto shrink-0">
+        <div class="font-bold text-amber-950 flex items-center justify-between">
+          <span>📋 Predogled sprememb v JSON-u (<span x-text="jsonEditor.diff.totalKeys"></span> ključev):</span>
+          <span class="font-mono text-[11px]">
+            <span class="text-emerald-700" x-text="'+' + jsonEditor.diff.added.length + ' dodanih'"></span> ·
+            <span class="text-indigo-700" x-text="'~' + jsonEditor.diff.changed.length + ' spremenjenih'"></span> ·
+            <span class="text-rose-700" x-text="'-' + jsonEditor.diff.removed.length + ' odstranjenih'"></span>
+          </span>
+        </div>
+        <template x-for="(w, i) in (jsonEditor.diff.warnings || [])" :key="i">
+          <div class="text-rose-700 font-semibold" x-text="'⚠️ ' + w"></div>
+        </template>
+        <div class="font-mono text-[11px] space-y-0.5">
+          <template x-for="a in jsonEditor.diff.added" :key="'add-' + a.naziv">
+            <div class="text-emerald-800" x-text="'+ DODAN: ' + a.naziv + ' = ' + JSON.stringify(a.vrednost)"></div>
+          </template>
+          <template x-for="c in jsonEditor.diff.changed" :key="'chg-' + c.naziv">
+            <div class="text-indigo-900" x-text="'~ SPREMENJEN: ' + c.naziv + ': ' + JSON.stringify(c.staraVrednost) + ' → ' + JSON.stringify(c.novaVrednost) + (c.opisChanged ? ' (tudi opis)' : '')"></div>
+          </template>
+          <template x-for="r in jsonEditor.diff.removed" :key="'rem-' + r.naziv">
+            <div class="text-rose-800" x-text="'- ODSTRANJEN: ' + r.naziv + ' (bil ' + JSON.stringify(r.vrednost) + ')'"></div>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <textarea
+      x-model="jsonEditor.raw"
+      @input="validateJsonLocally()"
+      spellcheck="false"
+      class="flex-1 w-full font-mono text-xs bg-slate-900 text-emerald-300 rounded-lg p-3 border border-slate-700 focus:border-indigo-500 focus:outline-none leading-relaxed resize-none"
+      placeholder='{\n  "mobini": [\n    { "naziv": "CENA2VIKEND", "vrednost": "D", "opis": "" }\n  ]\n}'
+    ></textarea>
+  </div>
+
+  <!-- TABELA (GRID) PARAMETROV -->
+  <div x-show="!isMobiniSource || viewMode === 'grid'" class="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-0">
+    <div class="overflow-auto flex-1">
+      <table class="min-w-full text-xs divide-y divide-slate-200" data-grid-filter="true" data-grid-id="rosutils-ini-grid">
+        <thead class="bg-slate-50 sticky top-0 z-10">
+          <tr class="text-left text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+            <th class="px-2.5 py-2">Vir / User</th>
+            <th class="px-2.5 py-2">Sekcija</th>
+            <th class="px-2.5 py-2">Ključ parametra</th>
+            <th class="px-2.5 py-2">Vrednost</th>
+            <th class="px-2.5 py-2">Privzeto / Osnova</th>
+            <th class="px-2.5 py-2">Sloj</th>
+            <th class="px-2.5 py-2">Opis in navodilo za serviserja</th>
+            <th class="px-2.5 py-2 text-right" data-no-filter="1">Akcija</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <template x-if="loading">
+            <tr>
+              <td colspan="8" class="px-4 py-8 text-center text-slate-400 animate-pulse">Nalagam parametre...</td>
+            </tr>
+          </template>
+          <template x-if="!loading && items.length === 0">
+            <tr>
+              <td colspan="8" class="px-4 py-8 text-center text-slate-400">Ni najdenih parametrov za izbrani pogoj.</td>
+            </tr>
+          </template>
+          <template x-for="(row, idx) in items" :key="row.sourceId + '::' + row.sekcija + '::' + row.kljuc + '::' + idx">
+            <tr class="hover:bg-indigo-50/40 transition">
+              <td class="px-2.5 py-1.5 whitespace-nowrap">
+                <div class="font-semibold text-slate-700" x-text="row.tableName"></div>
+                <div class="text-[10px] font-mono text-slate-400" x-text="row.dbAlias + ' · ' + row.podrocje"></div>
+              </td>
+              <td class="px-2.5 py-1.5 font-mono text-[11px] text-slate-600 whitespace-nowrap" x-text="row.sekcija"></td>
+              <td class="px-2.5 py-1.5 font-mono font-bold text-indigo-900 whitespace-nowrap" x-text="row.kljuc"></td>
+              <td class="px-2.5 py-1.5 font-mono">
+                <span
+                  class="inline-block px-1.5 py-0.5 rounded font-semibold"
+                  :class="row.vBazi ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-500'"
+                  x-text="row.vrednost !== '' ? row.vrednost : '(prazno)'"
+                ></span>
+              </td>
+              <td class="px-2.5 py-1.5 font-mono text-[11px] text-slate-500 whitespace-nowrap" x-text="row.privzeto || row.osnovnaVrednost || '-'"></td>
+              <td class="px-2.5 py-1.5 whitespace-nowrap">
+                <span
+                  class="text-[10px] px-1.5 py-0.5 rounded font-mono"
+                  :class="row.vBazi ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-slate-100 text-slate-500'"
+                  x-text="row.efektivniSloj"
+                ></span>
+              </td>
+              <td class="px-2.5 py-1.5 text-slate-600 max-w-xl leading-snug" x-text="row.opis || '-'"></td>
+              <td class="px-2.5 py-1.5 text-right whitespace-nowrap">
+                <button
+                  type="button"
+                  @click="openEditModal(row)"
+                  class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white font-medium text-[11px] transition"
+                >
+                  ✏️ Uredi
+                </button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL: VARNO UREJANJE PARAMETRA (PREDOGLED -> POTRDI) -->
+  <div
+    x-show="editModal.open"
+    x-cloak
+    class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-lg w-full p-5 space-y-3" @click.away="editModal.open = false">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h2 class="text-sm font-bold text-slate-800">✏️ Urejanje parametra (Predogled → Potrdi)</h2>
+        <button type="button" @click="editModal.open = false" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Vir nastavitev</label>
+          <select x-model="editModal.sourceId" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs">
+            <template x-for="s in activeSources" :key="s.id">
+              <option :value="s.id" x-text="s.naziv + ' (' + s.dbAlias + ')'"></option>
+            </template>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Profil / ID (`SETUP_ID` ali `MOBILE_ID`)</label>
+          <input type="number" x-model="editModal.profileId" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Sekcija</label>
+          <input type="text" x-model="editModal.sekcija" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs font-mono" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Ključ parametra</label>
+          <input type="text" x-model="editModal.kljuc" :readonly="!editModal.isNew" class="w-full border border-slate-300 rounded px-2 py-1.5 text-xs font-mono bg-slate-50" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Nova vrednost</label>
+        <input type="text" x-model="editModal.novaVrednost" class="w-full border border-indigo-400 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Opis / Navodilo</label>
+        <textarea x-model="editModal.opis" rows="2" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs"></textarea>
+      </div>
+
+      <template x-if="editModal.preview">
+        <div class="bg-amber-50 border border-amber-300 rounded-lg p-3 text-xs space-y-1">
+          <div class="font-bold text-amber-900">📋 Predogled spremembe v bazi:</div>
+          <div>Tabela: <code class="font-mono" x-text="editModal.preview.source.dbAlias + '.' + editModal.preview.source.tableName"></code> (ID=<span x-text="editModal.preview.profileId"></span>)</div>
+          <div>Sprememba: <code class="font-mono text-rose-700" x-text="editModal.preview.staraVrednost"></code> → <code class="font-mono text-emerald-700 font-bold" x-text="editModal.preview.novaVrednost"></code></div>
+          <template x-for="(w, i) in (editModal.preview.warnings || [])" :key="i">
+            <div class="text-rose-700 font-medium" x-text="'⚠️ ' + w"></div>
+          </template>
+        </div>
+      </template>
+
+      <template x-if="editModal.error">
+        <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded p-2 text-xs" x-text="editModal.error"></div>
+      </template>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" @click="editModal.open = false" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-600">Prekliči</button>
+        <button
+          type="button"
+          x-show="!editModal.preview"
+          @click="requestEditPreview()"
+          class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold"
+        >
+          1. Pripravi predogled
+        </button>
+        <button
+          type="button"
+          x-show="editModal.preview"
+          @click="confirmEditSave()"
+          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+        >
+          ✓ 2. Potrdi in zapiši v bazo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TRAJNI REGISTER INI TABEL + AVTO-ODKRIVANJE PO DB USERJIH -->
+  <div
+    x-show="showRegistryModal"
+    x-cloak
+    class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-4xl w-full max-h-[88vh] flex flex-col">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">🗂️ Trajni register nastavitvenih tabel (`config/iniSources.json`)</h2>
+          <p class="text-[11px] text-slate-500">Shranite katerekoli `*INI` ali `MOBINI` tabele na poljubnih Oracle ali MS SQL uporabnikih.</p>
+        </div>
+        <button type="button" @click="showRegistryModal = false" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 text-xs flex-1">
+        <!-- Avtomatsko odkrivanje -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-lg p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-semibold text-indigo-950">🔎 Avtomatsko poišči `*INI` in `MOBINI` tabele na izbranem DB uporabniku:</div>
+            <div class="flex items-center gap-2">
+              <select x-model="discoverAlias" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white font-mono">
+                <% (aliases || []).forEach(function(a) { %>
+                  <option value="<%= a.alias %>"><%= a.alias %> (<%= a.user || '-' %>)</option>
+                <% }); %>
+              </select>
+              <button type="button" @click="runDiscovery()" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded">
+                Preišči shemo
+              </button>
+            </div>
+          </div>
+
+          <template x-if="discoveredTables.length > 0">
+            <div class="bg-white rounded border border-indigo-100 divide-y divide-slate-100 max-h-40 overflow-y-auto">
+              <template x-for="dt in discoveredTables" :key="dt.schemaOwner + '.' + dt.tableName">
+                <div class="px-3 py-1.5 flex items-center justify-between gap-2">
+                  <div>
+                    <span class="font-mono font-bold text-slate-800" x-text="dt.schemaOwner + '.' + dt.tableName"></span>
+                    <span class="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-slate-100 font-mono" x-text="dt.adapterType"></span>
+                  </div>
+                  <button
+                    type="button"
+                    :disabled="dt.alreadyRegistered"
+                    @click="registerDiscovered(dt)"
+                    class="px-2 py-0.5 rounded text-[11px] font-semibold"
+                    :class="dt.alreadyRegistered ? 'bg-slate-100 text-slate-400' : 'bg-emerald-600 text-white hover:bg-emerald-700'"
+                    x-text="dt.alreadyRegistered ? 'Že v registru' : '+ Dodaj v register'"
+                  ></button>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <!-- Seznam obstoječih virov -->
+        <table class="min-w-full divide-y divide-slate-200 border border-slate-200 rounded-lg">
+          <thead class="bg-slate-50 text-[11px] font-semibold text-slate-600">
+            <tr>
+              <th class="px-2.5 py-1.5 text-left">Naziv</th>
+              <th class="px-2.5 py-1.5 text-left">DB User</th>
+              <th class="px-2.5 py-1.5 text-left">Tabela</th>
+              <th class="px-2.5 py-1.5 text-left">Adapter</th>
+              <th class="px-2.5 py-1.5 text-right">Akcija</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <template x-for="s in sources" :key="s.id">
+              <tr>
+                <td class="px-2.5 py-1.5 font-medium text-slate-800" x-text="s.naziv"></td>
+                <td class="px-2.5 py-1.5 font-mono" x-text="s.dbAlias"></td>
+                <td class="px-2.5 py-1.5 font-mono" x-text="(s.schemaOwner ? s.schemaOwner + '.' : '') + s.tableName"></td>
+                <td class="px-2.5 py-1.5 font-mono text-[11px]" x-text="s.adapterType"></td>
+                <td class="px-2.5 py-1.5 text-right">
+                  <button type="button" @click="removeSource(s.id)" class="text-rose-600 hover:underline text-[11px]">Odstrani</button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+
+        <!-- Ročno dodajanje nove tabele v register -->
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+          <div class="font-semibold text-slate-700">➕ Ročno dodaj tabelo v register</div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+            <input type="text" x-model="newSrc.naziv" placeholder="Naziv (npr. Wellness INI)" class="border border-slate-300 rounded px-2 py-1" />
+            <select x-model="newSrc.dbAlias" class="border border-slate-300 rounded px-2 py-1 font-mono bg-white">
+              <% (aliases || []).forEach(function(a) { %>
+                <option value="<%= a.alias %>"><%= a.alias %></option>
+              <% }); %>
+            </select>
+            <input type="text" x-model="newSrc.schemaOwner" placeholder="Shema (opcijsko, npr. GASTS)" class="border border-slate-300 rounded px-2 py-1 font-mono" />
+            <input type="text" x-model="newSrc.tableName" placeholder="Tabela (npr. WELLNESSINI)" class="border border-slate-300 rounded px-2 py-1 font-mono" />
+            <select x-model="newSrc.adapterType" class="border border-slate-300 rounded px-2 py-1 font-mono bg-white">
+              <option value="KEY_VALUE_INI">KEY_VALUE_INI</option>
+              <option value="JSON_CLOB_MOBINI">JSON_CLOB_MOBINI</option>
+              <option value="SINGLE_ROW_COLS">SINGLE_ROW_COLS</option>
+            </select>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" @click="addManualSource()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded">
+              Shrani v register
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function nastavitveExplorer() {
+    return {
+      sources: <%- JSON.stringify(sources || []) %>,
+      selectedSourceId: 'ALL',
+      selectedProfileId: 0,
+      selectedClobCol: 'MOBINI',
+      profiles: [{ id: 0, label: 'Vsi profili' }],
+      searchQuery: '',
+      items: [],
+      warnings: [],
+      loading: false,
+      viewMode: 'grid',
+      jsonEditor: {
+        raw: '',
+        itemCount: 0,
+        syntaxError: '',
+        diff: null,
+        okMsg: '',
+        errMsg: '',
+        saving: false
+      },
+      showRegistryModal: false,
+      discoverAlias: 'GASTRO',
+      discoveredTables: [],
+      newSrc: { naziv: '', dbAlias: 'GASTRO', schemaOwner: '', tableName: '', adapterType: 'KEY_VALUE_INI', podrocje: 'DRUGO' },
+      editModal: {
+        open: false,
+        isNew: false,
+        sourceId: 'gastro_narocilaini',
+        profileId: 0,
+        sekcija: 'PARAMETRI',
+        kljuc: '',
+        novaVrednost: '',
+        opis: '',
+        preview: null,
+        error: ''
+      },
+
+      get activeSources() {
+        return this.sources.filter((s) => s.active !== false);
+      },
+      get currentSource() {
+        return this.sources.find((s) => s.id === this.selectedSourceId) || null;
+      },
+      get isMobiniSource() {
+        return Boolean(this.currentSource && this.currentSource.adapterType === 'JSON_CLOB_MOBINI');
+      },
+
+      init() {
+        var self = this;
+        window.getRosAiScreenContext = function () {
+          var profObj = (self.profiles || []).find(function (p) { return String(p.id) === String(self.selectedProfileId); });
+          return {
+            module: 'nastavitve',
+            selectedSourceId: self.selectedSourceId,
+            selectedSourceNaziv: self.currentSource ? self.currentSource.naziv : 'Vsi aktivni viri',
+            selectedProfileId: self.selectedSourceId !== 'ALL' ? self.selectedProfileId : null,
+            selectedProfileLabel: profObj ? profObj.label : '',
+            selectedClobCol: self.currentSource && self.currentSource.clobColumns && self.currentSource.clobColumns.length > 0 ? self.selectedClobCol : '',
+            searchQuery: self.searchQuery
+          };
+        };
+
+        window.addEventListener('ros-ai:ui-effect', function (ev) {
+          var eff = ev.detail || {};
+          if (eff.type === 'NASTAVITVE_FILTER') {
+            if (eff.sourceId) self.selectedSourceId = eff.sourceId;
+            if (eff.queryText !== undefined) self.searchQuery = eff.queryText;
+            if (Array.isArray(eff.items)) {
+              self.items = eff.items;
+              if (window.clearRosGridFilters) window.clearRosGridFilters();
+            } else {
+              self.loadParameters();
+            }
+          } else if (eff.type === 'NASTAVITVE_REFRESH') {
+            self.loadParameters();
+          }
+        });
+
+        this.loadParameters();
+      },
+
+      async onSourceChange() {
+        if (this.selectedSourceId === 'ALL') {
+          this.viewMode = 'grid';
+          this.profiles = [{ id: 0, label: 'Vsi profili' }];
+          this.selectedProfileId = 0;
+          return this.loadParameters();
+        }
+        if (!this.isMobiniSource) {
+          this.viewMode = 'grid';
+        }
+        if (this.currentSource?.clobColumns?.length > 0) {
+          this.selectedClobCol = this.currentSource.clobColumns[0];
+        }
+        try {
+          const r = await fetch('/nastavitve/api/profiles?sourceId=' + encodeURIComponent(this.selectedSourceId));
+          const d = await r.json();
+          if (d.ok && Array.isArray(d.profiles) && d.profiles.length > 0) {
+            this.profiles = d.profiles;
+            this.selectedProfileId = d.profiles[0].id;
+          }
+        } catch (_) {}
+        await this.loadParameters();
+        if (this.isMobiniSource && this.viewMode === 'json') {
+          await this.loadRawMobiniJson();
+        }
+      },
+
+      async switchViewMode(mode) {
+        this.viewMode = mode;
+        if (mode === 'json' && this.isMobiniSource) {
+          await this.loadRawMobiniJson();
+        } else if (mode === 'grid') {
+          await this.loadParameters();
+        }
+      },
+
+      validateJsonLocally() {
+        this.jsonEditor.diff = null;
+        this.jsonEditor.okMsg = '';
+        this.jsonEditor.errMsg = '';
+        try {
+          const parsed = JSON.parse(this.jsonEditor.raw || '{}');
+          const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.mobini) ? parsed.mobini : null);
+          if (!arr) {
+            this.jsonEditor.syntaxError = 'Manjka polje "mobini": [...]';
+            return false;
+          }
+          this.jsonEditor.itemCount = arr.length;
+          this.jsonEditor.syntaxError = '';
+          return true;
+        } catch (err) {
+          this.jsonEditor.syntaxError = err.message;
+          return false;
+        }
+      },
+
+      async loadRawMobiniJson() {
+        if (!this.isMobiniSource) return;
+        this.jsonEditor.diff = null;
+        this.jsonEditor.okMsg = '';
+        this.jsonEditor.errMsg = '';
+        try {
+          const qs = new URLSearchParams({
+            sourceId: this.selectedSourceId,
+            profileId: String(this.selectedProfileId ?? 0),
+            clobColumn: this.selectedClobCol || 'MOBINI'
+          });
+          const r = await fetch('/nastavitve/api/mobini-json?' + qs.toString());
+          const d = await r.json();
+          if (!d.ok) throw new Error(d.error || 'Napaka pri branju JSON-a.');
+          this.jsonEditor.raw = d.rawJson || '';
+          this.validateJsonLocally();
+        } catch (err) {
+          this.jsonEditor.errMsg = err.message;
+        }
+      },
+
+      formatMobiniJson() {
+        try {
+          const parsed = JSON.parse(this.jsonEditor.raw || '{}');
+          this.jsonEditor.raw = JSON.stringify(parsed, null, 2);
+          this.validateJsonLocally();
+        } catch (err) {
+          this.jsonEditor.syntaxError = err.message;
+        }
+      },
+
+      async copyMobiniJson() {
+        try {
+          await navigator.clipboard.writeText(this.jsonEditor.raw || '');
+          this.jsonEditor.okMsg = 'Celoten MOBINI JSON kopiran v odložišče (Clipboard).';
+        } catch (_) {
+          this.jsonEditor.errMsg = 'Kopiranje v odložišče ni uspelo (označite tekst in uporabite Ctrl+C).';
+        }
+      },
+
+      insertMobiniSnippet() {
+        try {
+          const parsed = JSON.parse(this.jsonEditor.raw || '{"mobini":[]}');
+          const arr = Array.isArray(parsed) ? parsed : (parsed.mobini = Array.isArray(parsed.mobini) ? parsed.mobini : []);
+          arr.unshift({ naziv: 'NOV_PARAMETER', vrednost: 'D', opis: '' });
+          this.jsonEditor.raw = JSON.stringify(parsed, null, 2);
+          this.validateJsonLocally();
+          this.jsonEditor.okMsg = 'Vstavljen nov element "NOV_PARAMETER" na vrh seznama — preimenujte ga in uredite vrednost.';
+        } catch (err) {
+          this.jsonEditor.errMsg = 'Najprej popravite JSON sintakso: ' + err.message;
+        }
+      },
+
+      async previewMobiniJsonDiff() {
+        this.jsonEditor.okMsg = '';
+        this.jsonEditor.errMsg = '';
+        try {
+          const r = await fetch('/nastavitve/api/mobini-json/preview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sourceId: this.selectedSourceId,
+              profileId: Number(this.selectedProfileId ?? 0),
+              clobColumn: this.selectedClobCol || 'MOBINI',
+              rawJson: this.jsonEditor.raw
+            })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || 'Napaka predogleda.');
+          this.jsonEditor.diff = d;
+          this.jsonEditor.raw = d.formattedJson;
+        } catch (err) {
+          this.jsonEditor.errMsg = err.message;
+        }
+      },
+
+      async saveRawMobiniJson() {
+        this.jsonEditor.saving = true;
+        this.jsonEditor.okMsg = '';
+        this.jsonEditor.errMsg = '';
+        try {
+          const r = await fetch('/nastavitve/api/mobini-json/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sourceId: this.selectedSourceId,
+              profileId: Number(this.selectedProfileId ?? 0),
+              clobColumn: this.selectedClobCol || 'MOBINI',
+              rawJson: this.jsonEditor.raw
+            })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || 'Shranjevanje ni uspelo.');
+          this.jsonEditor.diff = null;
+          this.jsonEditor.okMsg = d.summary || 'JSON shranjen.';
+          await this.loadParameters();
+        } catch (err) {
+          this.jsonEditor.errMsg = err.message;
+        } finally {
+          this.jsonEditor.saving = false;
+        }
+      },
+
+      async loadParameters() {
+        this.loading = true;
+        this.warnings = [];
+        try {
+          const qs = new URLSearchParams({
+            sourceId: this.selectedSourceId,
+            q: this.searchQuery || '',
+            profileId: String(this.selectedProfileId ?? 0),
+            clobColumn: this.selectedClobCol || ''
+          });
+          const r = await fetch('/nastavitve/api/parameters?' + qs.toString());
+          const d = await r.json();
+          if (d.ok) {
+            this.items = d.items || [];
+            this.warnings = d.warnings || [];
+          }
+        } catch (err) {
+          this.warnings = [err.message];
+        } finally {
+          this.loading = false;
+        }
+      },
+
+      openEditModal(row) {
+        this.editModal = {
+          open: true,
+          isNew: false,
+          sourceId: row.sourceId,
+          profileId: row.profileId ?? 0,
+          sekcija: row.sekcija || 'PARAMETRI',
+          kljuc: row.kljuc,
+          novaVrednost: row.vrednost ?? '',
+          opis: row.opis || '',
+          clobColumn: row.clobColumn || 'MOBINI',
+          preview: null,
+          error: ''
+        };
+      },
+
+      openNewParamModal() {
+        this.editModal = {
+          open: true,
+          isNew: true,
+          sourceId: this.selectedSourceId !== 'ALL' ? this.selectedSourceId : (this.activeSources[0]?.id || 'gastro_narocilaini'),
+          profileId: this.selectedProfileId || 0,
+          sekcija: 'PARAMETRI',
+          kljuc: '',
+          novaVrednost: '',
+          opis: '',
+          clobColumn: this.selectedClobCol || 'MOBINI',
+          preview: null,
+          error: ''
+        };
+      },
+
+      async requestEditPreview() {
+        this.editModal.error = '';
+        try {
+          const r = await fetch('/nastavitve/api/parameter/preview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.editModal)
+          });
+          const d = await r.json();
+          if (!d.ok) throw new Error(d.error || 'Napaka predogleda.');
+          this.editModal.preview = d.preview;
+        } catch (err) {
+          this.editModal.error = err.message;
+        }
+      },
+
+      async confirmEditSave() {
+        this.editModal.error = '';
+        try {
+          const r = await fetch('/nastavitve/api/parameter/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.editModal)
+          });
+          const d = await r.json();
+          if (!d.ok) throw new Error(d.error || 'Napaka pri zapisu.');
+          this.editModal.open = false;
+          await this.loadParameters();
+        } catch (err) {
+          this.editModal.error = err.message;
+        }
+      },
+
+      async runDiscovery() {
+        this.discoveredTables = [];
+        try {
+          const r = await fetch('/nastavitve/api/sources/discover', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dbAlias: this.discoverAlias })
+          });
+          const d = await r.json();
+          if (!d.ok) throw new Error(d.error);
+          this.discoveredTables = d.tables || [];
+        } catch (err) {
+          alert('Odkrivanje tabel ni uspelo: ' + err.message);
+        }
+      },
+
+      async registerDiscovered(dt) {
+        const r = await fetch('/nastavitve/api/sources/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            naziv: dt.dbAlias + ' — ' + dt.tableName,
+            dbAlias: dt.dbAlias,
+            schemaOwner: dt.schemaOwner,
+            tableName: dt.tableName,
+            pkColumn: dt.pkColumn,
+            clobColumns: dt.clobColumns,
+            adapterType: dt.adapterType
+          })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          this.sources = d.sources;
+          dt.alreadyRegistered = true;
+        }
+      },
+
+      async addManualSource() {
+        if (!this.newSrc.tableName) return alert('Vnesite ime tabele.');
+        const r = await fetch('/nastavitve/api/sources/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.newSrc)
+        });
+        const d = await r.json();
+        if (!d.ok) return alert(d.error);
+        this.sources = d.sources;
+        this.newSrc.naziv = '';
+        this.newSrc.tableName = '';
+      },
+
+      async removeSource(id) {
+        if (!confirm('Odstranim vir iz registra?')) return;
+        const r = await fetch('/nastavitve/api/sources/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        const d = await r.json();
+        if (d.ok) this.sources = d.sources;
+      },
+
+      async exportItems(format) {
+        const resp = await fetch('/nastavitve/api/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ format, items: this.items })
+        });
+        if (!resp.ok) return alert('Izvoz ni uspel.');
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = format === 'xlsx' ? 'nastavitve_ini.xlsx' : 'nastavitve_ini.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    };
+  }
+</script>

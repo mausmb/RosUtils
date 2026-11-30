@@ -1,0 +1,681 @@
+[
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "TEKOCIOBRAT",
+    "privzeto": "1",
+    "tip": "INT",
+    "opis": "Privzeta šifra obrata"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "TekocaFirma",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Vnaprej določena šifra podjetja (prazno = izbira ob prijavi)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PODPISNIK",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Uporaba hierarhije podpisnikov v NAROC_OSEBE (0/1)"
+  },
+  {
+    "sekcija": "PRIORITETE",
+    "kljuc": "ŠTEVILKA PROJEKTA",
+    "privzeto": "92",
+    "tip": "INT",
+    "opis": "Šifra projekta v tabelah PRIORITETE_* in kronologiji"
+  },
+  {
+    "sekcija": "PRIORITETE",
+    "kljuc": "UPORABIM PRIORITETE",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Preverjanje projektnih pravic v PRIORITETE_OSEBJA/SKUPINE"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "operaterfirme",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Omejitev izbirnih firm operaterja glede na dodeljena STR_MESTO"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "NarocilaStrmIzIni",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Uporabi privzeto stroškovno mesto iz DefStrmZahtevek"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "DefStrmZahtevek",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Privzeto stroškovno mesto zahtevka"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "POGOJ ZA STROŠKOVNA MESTA",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Dodatni SQL filter za šifrant STR_MESTO"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ZAVOD",
+    "privzeto": "NE",
+    "tip": "STRING",
+    "opis": "Način prikaza za javne zavode (DA/NE)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "Nivo4aAktiven",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Uporaba nabavnega šifranta NIVO4A namesto NIVO4"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "Nivo4aUpostevaStrm",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Izločitev blokiranih artiklov v NIVO4A_STRM za stroškovno mesto"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "Nivo4VnosZahtevkovOdvisenOdCenikov",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vnos le artiklov z veljavnim cenikom na tekoči dan"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ModelCeniki",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Pogodbeni režim izbire artiklov po NAROC_POGODBA_FIRME in dnevih dobave"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ModelCenikiCenaObvezna",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Strogo obvezna veljavna pogodbena cena na rok dobave"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "FilterNivo4zaNarocila",
+    "privzeto": "NIVO1_ID<>2",
+    "tip": "STRING",
+    "opis": "Osnovni filter skupin NIVO1 pri naročanju"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "FilterCenik",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Dodatni filter pri pregledu artiklov"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "GASTRODANE",
+    "privzeto": "DA",
+    "tip": "STRING",
+    "opis": "Gastronomski način šifrantov (DA/NE)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "DefZamikRokDobaveZahtevka",
+    "privzeto": "2",
+    "tip": "INT",
+    "opis": "Privzeti zamik roka dobave v dnevih"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "DOBAVAVNEDELJO",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Ali je nedelja dovoljena kot rok dobave"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "Pdnicejerokdobavenedelja",
+    "privzeto": "1",
+    "tip": "INT",
+    "opis": "Posebna vrsta naročila z dovoljeno nedeljsko dobavo"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "UporabimejnouroOddajeZahtevka",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop kontrole dnevne mejne ure oddaje zahtevka"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "Mejnaurazahtevkov",
+    "privzeto": "00:00",
+    "tip": "TIME",
+    "opis": "Mejna ura (HH:MM) za naročanje za naslednji delovni dan"
+  },
+  {
+    "sekcija": "ZAHTEVKI_PISANJE",
+    "kljuc": "POLJEKVALITETA",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz polja Zahtevana kvaliteta na vrstici zahtevka"
+  },
+  {
+    "sekcija": "ZAHTEVKI_PISANJE",
+    "kljuc": "POLJEPOLNJENJE",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz polja Polnjenje na vrstici zahtevka"
+  },
+  {
+    "sekcija": "ZAHTEVKI_PISANJE",
+    "kljuc": "POLKEPAKIRANJE",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz polja Pakiranje na vrstici zahtevka"
+  },
+  {
+    "sekcija": "ZAHTEVKI_PISANJE",
+    "kljuc": "NIVO4AALTERNATIVE",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz alternativnih artiklov NIVO4A_ALTERNATIVE"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PrikazCeneZahtevki",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz MIN/MAX cene in odstopanja ob izbiri artikla"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "GumbCeneZahtevki",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prikaz gumba za vpogled v pogodbene cene dobaviteljev"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PovprecnaCenaVzahtevku",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prikaz povprečne zalogovne cene iz TZALOGE na zahtevku"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HiterVnosZahtevkov",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Hitri zaporedni vnos vrstic s tipkovnico"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "UporabiZvnos",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Zaporedje polj Z-vnos pri vnosu pozicij"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "GesloMix",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "BCrypt avtentikacija (OSEBJE.BGESLO) in kompleksnost gesel"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "MIN DOLŽINA GESLA",
+    "privzeto": "8",
+    "tip": "INT",
+    "opis": "Najmanjša dolžina gesla uporabnika"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "geslozgodovina",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Preverjanje zgodovine gesel v tabeli OSEBJE_GESLA"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "UpostevajOsebje",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Dodatna kontrola statusa v tabeli OSEBJE"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ADprijava",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prijava prek Active Directory (LDAP/LDAPS)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ADnaziv",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Domenski naziv Active Directory (npr. FIRMA)"
+  },
+  {
+    "sekcija": "AD_WEB",
+    "kljuc": "AD_LDAP_URL",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "LDAP/LDAPS naslov AD strežnika (npr. ldaps://dc.firma.si:636)"
+  },
+  {
+    "sekcija": "AD_WEB",
+    "kljuc": "AD_UPN_SUFFIX",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "UPN pripona za AD bind (npr. @firma.si)"
+  },
+  {
+    "sekcija": "AD_WEB",
+    "kljuc": "AD_BASE_DN",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Base DN za AD iskanje (opcijsko)"
+  },
+  {
+    "sekcija": "AD_WEB",
+    "kljuc": "AD_TLS_REJECT_UNAUTH",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Strogo preverjanje AD TLS certifikata"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PISIDNEVNIK",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Zapisovanje poslovne kronologije v NAROC_KRONOLOGIJA"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "TabelaAIKronolog",
+    "privzeto": "NAROC_KRONOLOG_AI",
+    "tip": "STRING",
+    "opis": "Ime sekvence / AI tabele za NAROC_KRONOLOGIJA"
+  },
+  {
+    "sekcija": "DIAGNOSTIKA",
+    "kljuc": "DEBUGLEVEL",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Stopnja kronologije: 0=osnovno, 1=UI/akcije/filtri, 2=polni SQL trace"
+  },
+  {
+    "sekcija": "WEB",
+    "kljuc": "SESSION_TIMEOUT_MIN",
+    "privzeto": "480",
+    "tip": "INT",
+    "opis": "Potek neaktivne spletne seje v minutah"
+  },
+  {
+    "sekcija": "WEB",
+    "kljuc": "CHATBOT_PANEL_ENABLED",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz rezerviranega desnega predala za AI pomočnika"
+  },
+  {
+    "sekcija": "WEB",
+    "kljuc": "INTERNA_NAROCILA_ENABLED",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop modula Interna naročila (999) — privzeto zaklenjeno"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "BarKodaZniclami",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Dopolni šifro artikla dobavitelja (BAR_CODE) z vodilnimi ničlami do 13 znakov"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "PoveziNivo4Zadnji",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Pri povezovanju cenika glej strogo samo zadnji cenik partnerja (če je bil tam artikel odvezan NIVO4_ID=0, ga ne poveži iz starejših cenikov)"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "CenikPoveziOmejitevDni",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Največja dovoljena starost cenika partnerja v dnevih (DATUM_DO >= danes - N) za avtomatsko povezovanje (0 = brez časovne omejitve)"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "CenikPoveziNivo5",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Pri samodejnem povezovanju cenika uporabi tudi katalog NIVO4BAR (Nivo 5) in ujemanje brez vodilnih ničel"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "PoveziNivo4UpdateVseh",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Ob ročni povezavi pozicije cenika posodobi vse aktivne cenike istega dobavitelja z enako šifro"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "RazlogNivo4Odvezovanje",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Zahtevaj obvezen vnos razloga ob odvezovanju artikla s pozicije cenika"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "UporabiPrioriteteCenikov",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prikaz in urejanje prioritete cenikov/pogodb"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "Uporabirazpise",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prikaz polja za javni razpis na pogodbah in naročilih"
+  },
+  {
+    "sekcija": "POGODBE",
+    "kljuc": "Uporabidelnoiskanjepriuvozu",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Vklop delnega iskanja šifer pri uvozu cenikov"
+  },
+  {
+    "sekcija": "NAROCILA",
+    "kljuc": "pisemizcenika",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Privzeti vnos vrstic naročila iz veljavnega cenika (ustvari naročilo v statusu C - čaka potrditev)"
+  },
+  {
+    "sekcija": "NAROCILA",
+    "kljuc": "pisemiznivo5",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Privzeti vnos vrstic naročila iz kataloga dobavitelja Nivo 5 (ustvari naročilo v statusu C)"
+  },
+  {
+    "sekcija": "NAROCILA",
+    "kljuc": "ModelPolnjenjePakiranje",
+    "privzeto": "1",
+    "tip": "INT",
+    "opis": "Zaokroževanje na transportno pakiranje TRANSPORTPACK (0=brez, 1=navzgor, 2=najbližji mnogokratnik)"
+  },
+  {
+    "sekcija": "NAROCILA",
+    "kljuc": "rokplacila",
+    "privzeto": "30",
+    "tip": "INT",
+    "opis": "Privzeti rok plačila (dni) pri novem vnosu naročila/pogodbe, kadar ni določen na pogodbi ali partnerju"
+  },
+  {
+    "sekcija": "NAROCILA",
+    "kljuc": "NarocilaStoritve",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop posebnega režima ročnih naročil za storitve"
+  },
+  {
+    "sekcija": "NAROCILA",
+    "kljuc": "NarocilaStoritveNivo4_id",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Privzeti NIVO4_ID za storitvene vrstice naročil"
+  },
+  {
+    "sekcija": "NAROCILA",
+    "kljuc": "SKLADSTRM",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Stroškovno mesto skladišča za pridobivanje zadnje nabavne cene (0 = tekoči obrat)"
+  },
+  {
+    "sekcija": "ZAHTEVKI_OBDELAVA",
+    "kljuc": "DEFAULT_NAROCI_PREJ",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Privzeto stanje stikala Naroči prej v obdelavi (0 = preveri NIVO4A.DOBAVA_DO in prestavi rok dobave)"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "OBDELAVA_TIP_DATUMA",
+    "privzeto": "1",
+    "tip": "INT",
+    "opis": "Datum preverjanja veljavnosti pogodbe/cenika v obdelavi (1 = rok dobave, 0 = današnji datum)"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "PogodbeNiDobave",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Izloči pogodbe, ki za izbrano firmo nimajo nastavljenega nobenega dneva dobave (DAN1..DAN7)"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "DefSkladisceZaNarocanje",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Privzeto centralno skladišče (STR_MESTO_ID) za interna naročila, če ni zapisa v NAROC_FIRMASKLADISCE"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "UpostevamTransportPack",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop zaokroževanja naročene količine na TRANSPORTPACK > 1 pri kreiranju naročil"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "TransportPackPogodbe",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Pri UpostevamTransportPack=1 vzemi TRANSPORTPACK neposredno iz pogodbe in cenika"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "DefCenaVObdelaviZahtevka",
+    "privzeto": "0.01",
+    "tip": "FLOAT",
+    "opis": "Privzeta cena ob ročni izbiri dobavitelja brez veljavne pogodbene cene"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "IzbiraUpostevamOdstopanja",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Upoštevaj dovoljeni % odstopanja količine pri preračunu polnjenja v obdelavi"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "OdstopanjePolnjenja",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Vklop kontrole dovoljenega % odstopanja polnjenja pri iskanju pogodb"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "DefOdstopanjePolnjenja",
+    "privzeto": "50",
+    "tip": "INT",
+    "opis": "Privzeti dovoljeni % odstopanja polnjenja med zahtevkom in cenikom dobavitelja"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "PRIPRAVAZAHTEVKOVODMIKIIZINI",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Uporabi privzete datumske odmike iz INI pri odpiranju priprave zahtevkov"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "PRIPRAVAZAHTEVKOVODMIKDATUMIZBIRA",
+    "privzeto": "2",
+    "tip": "INT",
+    "opis": "Odmik začetnega datuma zahtevkov nazaj v dnevih (danes - N)"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "PRIPRAVAZAHTEVKOVODMIKDATUMROK",
+    "privzeto": "3",
+    "tip": "INT",
+    "opis": "Odmik končnega roka dobave naprej v dnevih (danes + M)"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "SamodejenZagonObdelave",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Samodejno izvedi izbor najugodnejših pogodb takoj ob kreiranju obdelave"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "DefaultObdelavaSkladisce",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Ob pripravi obdelave samodejno usmeri pozicije z zadostno zalogo na centralno skladišče"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "OdstopanjeKolicineProcent",
+    "privzeto": "15",
+    "tip": "INT",
+    "opis": "Dovoljeno odstotno odstopanje pri pretvorbi polnjenja zahtevka v polnjenje dobavitelja brez opozorila"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "OmejitevZamikDobaveDni",
+    "privzeto": "5",
+    "tip": "INT",
+    "opis": "Največji dovoljeni zamik roka dobave nazaj (dni) pri iskanju dneva dobave in praznikih"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "VnosRazlogaSpremembePogodbe",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Zahtevaj vnos razloga ob ročni zamenjavi samodejno izbrane pogodbe v obdelavi"
+  },
+  {
+    "sekcija": "OBDELAVA",
+    "kljuc": "LockHeartbeatTimeoutSec",
+    "privzeto": "180",
+    "tip": "INT",
+    "opis": "Časovna omejitev (sekunde) za samodejno sprostitev neaktivnih predoglednih zaklepov (V_OBDELAVI=2)"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "DefUrl",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "URL spletnega servisa service1.asmx za serversko pošiljanje PDF/XML e-naročil in BizBox"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "EmailPDFXMLWS",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Serversko pošiljanje PDF/XML naročil prek DefUrl WS (v spletni aplikaciji vedno aktivno = 1)"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "EmailSendV2",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Uporabi SOAP metodo NarocSendMail_2 (1) ali standardno NarocSendMail (0) na DefUrl"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "BizBoxAktiven",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Opcijski vklop pošiljanja e-naročil in prevzema potrditev prek BizBox SOAP (NarocSendBizbox)"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "ReplyToEmail",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Privzeti Reply-To e-poštni naslov pri pošiljanju naročil (prazno = e-pošta prijavljene osebe OSEBJE.EMAIL)"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "ccEmail",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Privzeti BCC/CC e-poštni naslov kopije naročilnice (prazno = e-pošta prijavljene osebe OSEBJE.EMAIL)"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "MailPredmet",
+    "privzeto": "Naročilo",
+    "tip": "STRING",
+    "opis": "Predmet e-poštnega sporočila naročilnice (npr. Naročilo)"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "AvtoPrevzemBizbox",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Samodejno periodično prevzemanje BizBox povratnic in e-potrditev v ozadju"
+  },
+  {
+    "sekcija": "POSILJANJE",
+    "kljuc": "AvtoPrevzemBizboxIntervalMin",
+    "privzeto": "15",
+    "tip": "INT",
+    "opis": "Interval samodejnega prevzemanja BizBox e-potrditev v minutah"
+  },
+  {
+    "sekcija": "MODULI",
+    "kljuc": "ZAHTEVKI",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz modula Zahtevki v glavnem meniju"
+  },
+  {
+    "sekcija": "MODULI",
+    "kljuc": "CENIKI",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz modula Pogodbe in ceniki v glavnem meniju"
+  },
+  {
+    "sekcija": "MODULI",
+    "kljuc": "OBDELAVA",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz modula Obdelave zahtevkov v glavnem meniju"
+  },
+  {
+    "sekcija": "MODULI",
+    "kljuc": "SIFRANTI",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz modula Šifranti v glavnem meniju"
+  },
+  {
+    "sekcija": "MODULI",
+    "kljuc": "MNAROCILA",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz modula Ročna naročila v glavnem meniju"
+  }
+]

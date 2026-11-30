@@ -1,0 +1,282 @@
+[
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "MOBILE_SETUP_ID",
+    "tip": "NUMBER(9)",
+    "upostevano": "Strežnik (`getAppConfig`)",
+    "opis": "Brez neposrednega vpliva na operaterja. — Primarni ključ prodajnega mesta; zapis `MOBILE_SETUP_ID = 0` služi kot globalni `MOBINI0` sloj.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIV",
+    "tip": "VARCHAR2(80)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Prikazuje naziv prodajnega mesta/blagajne v aplikaciji. — Polni `NAZIV_MOBILE` / `nazivMobile`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "TOCILNICA_ID",
+    "tip": "NUMBER(9)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Določa stroškovno mesto (točilnico), na katero se knjižijo računi. — Polni `TOCILNICA_ID` in `TekociStrm`; obvezno za cenik, zaloge in kronologijo.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "KUHINJA_ID",
+    "tip": "NUMBER(9)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Določa kuhinjo, kamor se usmerjajo naročila hrane. — Polni `KUHINJA_ID` / `kuhinjaId`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "TIPKE_POS_ID",
+    "tip": "NUMBER(9)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Določa komplet hitrih tipk na zaslonu naročil. — Polni `TIPKE_POS_ID`; če je `< 0` ali `> 1000000`, ga aplikacija samodejno zamenja s `POMTIPKE_POS_ID` iz `MOBINI`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "F_POS_ID",
+    "tip": "NUMBER(9)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Oznaka elektronske naprave na davčno potrjenem računu. — Obvezno za FURS fiskalizacijo (`F_POS_ID`).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "F_POSLOVNI_PROSTOR_ID",
+    "tip": "NUMBER(9)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Oznaka poslovnega prostora na davčno potrjenem računu. — Obvezno za FURS fiskalizacijo (`F_POSLOVNI_PROSTOR_ID`).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "FISKALIZACIJA",
+    "tip": "NUMBER(3)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Določa, ali se računi davčno potrjujejo. — Polni `FISKALIZACIJA` / `fiskalizacija`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "FIRMA",
+    "tip": "VARCHAR2(15)",
+    "upostevano": "**Samo strežnik (WS)**",
+    "opis": "Brez neposrednega vpliva na operaterja. — Klijenta (`FormKasaMobile.pas` in `Globals.java`) polja ne preslikata v globalno spremenljivko; uporablja ga WS na strežniku.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "DAVCNA_ZAFURS",
+    "tip": "VARCHAR2(25)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Davčna številka podjetja za FURS potrjevanje. — Polni `DAVCNA_ZAFURS` / `davcnaZaFurs`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "ZOI_LOKALNO",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**Samo Delphi** (NE v Java)",
+    "opis": "Omogoča offline lokalno številčenje in ZOI v Delphi blagajni (`D`). — Delphi: `ZOILOKALNO := (ZOI_LOKALNO='D')` (upošteva tudi `S`/`K` za lokalno št.); RosKasa Android tega ne bere (vse prek WS).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "HIS_DESTINACIJA",
+    "tip": "NUMBER",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Določa hotelsko destinacijo pri plačilu na sobo. — Polni `HIS_DESTINACIJA` / `hisDestinacija`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "HIS_OBRAT",
+    "tip": "NUMBER",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Določa hotelski obrat pri plačilu na sobo. — Polni `HIS_OBRAT` / `hisObrat` (tudi fallback obrat za kronologijo).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIVPODJETJA",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Naziv podjetja v glavi izpisanega računa. — Polni `nazivpodjetja` (krepki tisk ureja `BOLDNAZIVPODJETJA`).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NASLOVPODJETJA",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Naslov sedeža podjetja v glavi računa. — Polni `naslovpodjetja`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "DDVPODJETJA",
+    "tip": "VARCHAR2(25)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "ID za DDV podjetja v glavi računa. — Polni `ddvstevilka` / `ddvStevilka`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIVPRODAJNEGAMESTA",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Naziv prodajnega mesta v glavi računa. — Polni `nazivprodajnegamesta`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "OBRATPRODAJNEGAMESTA",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Naziv obrata / poslovne enote v glavi računa. — Polni `nazivobratPE` / `nazivObratPE`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NASLOVPRODAJNEGA",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Naslov prodajnega mesta v glavi računa. — Polni `naslovprodajnega`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIVSTREGELVASJE",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Napis pred imenom natakarja na računu (npr. `Stregel/a vas je :`). — Polni `nazivStregelVasJe`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIVZAHVALA1",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "1. vrstica pozdrava/zahvale na dnu računa. — Polni `nazivZahvala1`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIVZAHVALA2",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "2. vrstica pozdrava/zahvale na dnu računa. — Polni `nazivZahvala2`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIVZAHVALA3",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "3. vrstica pozdrava/zahvale na dnu računa. — Polni `nazivZahvala3`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NAZIVZAHVALA4",
+    "tip": "VARCHAR2(30)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "4. vrstica pozdrava/zahvale na dnu računa. — Polni `nazivZahvala4`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "CERTIFIKAT",
+    "tip": "VARCHAR2(25)",
+    "upostevano": "**Samo Delphi** (NE v Java)",
+    "opis": "Ime datoteke FURS certifikata (`.pfx`) za offline podpisovanje. — Delphi prebere `CERTIFIKAT`, `CertPass` in `CertBytes` (če prazno -> `mycert.pfx`); RosKasa Android lokalnega certifikata ne uporablja.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "HTSTYLENAME",
+    "tip": "VARCHAR2(10)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Barvna tema/stil hitrih tipk. — Polni `AktivenStyle` / `aktivenStyle` (npr. `Style1`).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "HTCOLOR",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Vklopi barvno označevanje hitrih tipk (`D`). — Polni `BarvamTipke` / `barvamTipke` (`D` = vključeno).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "VNOSPOGRINJKOV",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Omogoči vnos števila pogrinjkov (gostov) pri odprtju računa (`D`). — Polni `Pogrinjki` / `pogrinjki` (`D` = vključeno).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "POPUST99",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Prikaže (`D`) ali skrije (`N`) gumb za skupni popust na celoten račun. — Privzeto `True`; samo vrednost `'N'` izklopi `pPopust99` in skrije gumb Popust.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "POPUSTLOJALNOST",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Omogoči popuste na kartice lojalnosti (`D`). — Polni `pLojalnostPopust`; v RosKasa Android ga lahko naknadno prepiše `MOBINI` ključ `POPUSTLOJALNOST`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "KKARTICEVPLACILIH",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Prikaže plačilo s kreditnimi karticami v izboru plačil (`D`). — Polni `KreditnaKarticaPlacilo` (`D` = vključeno).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "POPUSTIZPIS",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "Izpis popusta na posamezni poziciji računa (`D` = da, `N` = ne). — Privzeto `True`; samo vrednost `'N'` izklopi `pPopustIzpisPozicije`.",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "NFCPRIJAVA",
+    "tip": "VARCHAR2(1)",
+    "upostevano": "**DA (Android)**",
+    "opis": "Omogoči prijavo natakarja z NFC kartico na Android napravi (`D`). — Polni `pNfc` in `pnfcprijava` (Delphi samo `{$IF DEFINED(ANDROID)}`; v RosKasa Java jo lahko izklopi `ANDROIDNFCIZKLOP=D`).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "MOBINI",
+    "tip": "CLOB",
+    "upostevano": "**DA** (Delphi + Java)",
+    "opis": "JSON z razširjenimi nastavitvami prodajnega mesta (glej sklope 1–5). — Bere se zaporedno kot `MOBINI0` (`ID=0`) -> `MOBINI` (prodajno mesto) -> `MOBINI2` (naprava).",
+    "privzeto": ""
+  },
+  {
+    "sekcija": "MOBILE_SETUP",
+    "kljuc": "SET_TISKALNIKOV",
+    "tip": "NUMBER(9)",
+    "upostevano": "**DA (posredno prek WS)**",
+    "opis": "Določa širino papirja in ESC ukaze tiskalnika računov. — Strežnik na podlagi ID-ja vrne `PRINTER_RACUNI`, `STEVILOZNAKOV` (vrednost `48` oba klijenta samodejno znižata na `42`!) in 18 `ESC*` kod (`PretvoriROSESC`).",
+    "privzeto": ""
+  }
+]

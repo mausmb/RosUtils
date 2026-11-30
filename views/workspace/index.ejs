@@ -1,0 +1,1126 @@
+<div
+  class="flex-1 flex flex-col min-h-0 p-3 sm:p-4 gap-2.5"
+  x-data="kronologijaSqlWorkspace()"
+  x-init="init()"
+  @keydown.f9.window.prevent="onF9()"
+>
+  <!-- VRSTICA ZAVIHKOV (MULTI-TAB ZA VZPOREDNO ANALIZO) + KNJIŽNICE -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5">
+      <template x-for="tab in tabs" :key="tab.id">
+        <div
+          @click="activeTabId = tab.id"
+          class="group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border transition select-none shrink-0"
+          :class="activeTabId === tab.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'"
+        >
+          <span x-text="tab.type === 'krono' ? '🕒' : '🧪'"></span>
+          <span class="truncate max-w-[180px]" x-text="tab.title"></span>
+          <span
+            x-show="tab.rowCount !== null"
+            class="text-[10px] px-1.5 py-0.2 rounded-full font-mono"
+            :class="activeTabId === tab.id ? 'bg-indigo-500 text-white' : 'bg-slate-200 text-slate-600'"
+            x-text="tab.rowCount"
+          ></span>
+          <button
+            type="button"
+            x-show="tabs.length > 1"
+            @click.stop="closeTab(tab.id)"
+            class="ml-0.5 opacity-70 hover:opacity-100 text-[11px]"
+            title="Zapri zavihek"
+          >✕</button>
+        </div>
+      </template>
+
+      <button
+        type="button"
+        @click="addKronologijaTab()"
+        class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition shrink-0"
+        title="Odpri nov zavihek za iskanje po kronologiji"
+      >
+        ➕ Zavihek Kronologija
+      </button>
+
+      <button
+        type="button"
+        @click="addSqlTab()"
+        class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition shrink-0"
+        title="Odpri nov zavihek Read-Only SQL Interpreterja"
+      >
+        ➕ SQL Interpreter (`SELECT`)
+      </button>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button
+        type="button"
+        @click="openSavedModal()"
+        class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+      >
+        💾 Shranjeni SQL (`ROSUTIL_SQL`: <span x-text="savedQueries.length"></span>)
+      </button>
+      <button
+        type="button"
+        @click="showTemplatesModal = true"
+        class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition"
+      >
+        📚 SQL Predloge (<span x-text="templates.length"></span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- VSEBINA AKTIVNEGA ZAVIHKA -->
+  <template x-if="activeTab">
+    <div class="flex-1 flex flex-col min-h-0 gap-2.5">
+      <!-- 1. NAČIN: KRONOLOGIJA (KRONOLOGIJA / NAROC_KRONOLOGIJA) -->
+      <template x-if="activeTab.type === 'krono'">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2.5 shrink-0">
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-12 gap-2 items-end text-xs">
+            <!-- Baza -->
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">DB Uporabnik</label>
+              <select x-model="activeTab.filters.dbAlias" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white">
+                <% (aliases || []).forEach(function(a) { %>
+                  <option value="<%= a.alias %>"><%= a.alias %><%= a.user ? ' (' + a.user + ')' : '' %></option>
+                <% }); %>
+              </select>
+            </div>
+
+            <!-- Tabela Kronologije -->
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Tabela kronologije</label>
+              <select x-model="activeTab.filters.tableName" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white">
+                <option value="KRONOLOGIJA">KRONOLOGIJA (Gastro/HIS/Fakt...)</option>
+                <option value="NAROC_KRONOLOGIJA">NAROC_KRONOLOGIJA (Naročila)</option>
+              </select>
+            </div>
+
+            <!-- DATUM_URA OD -->
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">`DATUM_URA` od</label>
+              <input
+                type="text"
+                x-model="activeTab.filters.datumOd"
+                placeholder="25.11.2026 00:00"
+                class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono"
+              />
+            </div>
+
+            <!-- DATUM_URA DO -->
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">`DATUM_URA` do</label>
+              <input
+                type="text"
+                x-model="activeTab.filters.datumDo"
+                placeholder="26.12.2026 23:59"
+                class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono"
+              />
+            </div>
+
+            <!-- PROJEKT_ID -->
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">`PROJEKT_ID`</label>
+              <input
+                type="number"
+                x-model="activeTab.filters.projektId"
+                placeholder="Vsi"
+                class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono"
+              />
+            </div>
+
+            <!-- OBRAT_ID -->
+            <div class="lg:col-span-1">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">`OBRAT_ID`</label>
+              <input
+                type="number"
+                x-model="activeTab.filters.obratId"
+                placeholder="Vsi"
+                class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono"
+              />
+            </div>
+
+            <!-- OSEBA_ID + F2 -->
+            <div class="lg:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">`OSEBA` (ID ali F2)</label>
+              <div class="flex gap-1">
+                <input
+                  type="number"
+                  x-model="activeTab.filters.osebaId"
+                  @keydown.f2.prevent="openOsebaLookup()"
+                  placeholder="npr. 9999"
+                  class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono"
+                />
+                <button
+                  type="button"
+                  @click="openOsebaLookup()"
+                  class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-slate-700 font-semibold text-[11px] shrink-0"
+                  title="Iskalnik osebja (OSEBJE)"
+                >F2</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DRUGA VRSTICA FILTROV: LIKE 1 + OPCIJSKI LIKE 2 + HITRI DATUMI + AKCIJE -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end text-xs">
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">1. `LIKE` pogoj (`OPIS_OPERACIJE`)</label>
+              <input
+                type="text"
+                x-model="activeTab.filters.like1"
+                @keydown.enter.prevent="runKronologijaSearch(false)"
+                placeholder="npr. 4679859 ali PARADIŽNIK"
+                class="w-full border border-indigo-300 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:border-indigo-600 focus:outline-none"
+              />
+            </div>
+
+            <div class="md:col-span-4">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">2. Opcijski `LIKE` pogoj</label>
+              <div class="flex gap-1">
+                <select x-model="activeTab.filters.like2Op" class="border border-slate-300 rounded-lg px-1.5 py-1.5 text-[11px] font-mono bg-slate-50">
+                  <option value="AND">AND LIKE</option>
+                  <option value="OR">OR LIKE</option>
+                  <option value="NOT">NOT LIKE</option>
+                </select>
+                <input
+                  type="text"
+                  x-model="activeTab.filters.like2"
+                  @keydown.enter.prevent="runKronologijaSearch(false)"
+                  placeholder="dodatni pogoj (opcijsko)..."
+                  class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:border-indigo-600 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="md:col-span-4 flex flex-wrap items-center justify-end gap-1.5">
+              <button type="button" @click="setQuickDate('today')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] text-slate-700">Danes</button>
+              <button type="button" @click="setQuickDate('1h')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] text-slate-700">Zadnja 1h</button>
+              <button type="button" @click="setQuickDate('7d')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] text-slate-700">7 dni</button>
+              <button
+                type="button"
+                @click="runKronologijaSearch(false)"
+                class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition"
+              >
+                🔍 Išči (F9)
+              </button>
+              <button
+                type="button"
+                @click="runKronologijaSearch(true)"
+                class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 font-semibold transition"
+                title="Izvedi poizvedbo v novem zavihku"
+              >
+                ➕ V nov tab
+              </button>
+              <button
+                type="button"
+                x-show="activeTab.generatedSql"
+                @click="openSaveQueryDialog('KRONOLOGIJA', activeTab.generatedSql, activeTab.filters.dbAlias)"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-medium transition"
+                title="Shrani trenutno poizvedbo v tabelo ROSUTIL_SQL"
+              >
+                💾 Shrani
+              </button>
+              <button
+                type="button"
+                x-show="activeTab.generatedSql"
+                @click="openGeneratedInSqlTab()"
+                class="px-2 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 font-mono text-[11px]"
+                title="Odpri zgenerirani SQL v SQL Interpreterju"
+              >
+                SQL ↗
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- 2. NAČIN: READ-ONLY SQL INTERPRETER (SAMO SELECT!) -->
+      <template x-if="activeTab.type === 'sql'">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2 shrink-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-[11px]">
+                🔒 READ-ONLY (`SELECT` ONLY)
+              </span>
+
+              <label class="text-[11px] font-semibold text-slate-600">DB Uporabnik:</label>
+              <select x-model="activeTab.dbAlias" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-mono bg-white">
+                <% (aliases || []).forEach(function(a) { %>
+                  <option value="<%= a.alias %>"><%= a.alias %><%= a.user ? ' (' + a.user + ')' : '' %></option>
+                <% }); %>
+              </select>
+
+              <label class="text-[11px] font-semibold text-slate-600">Max vrstic:</label>
+              <select x-model="activeTab.maxRows" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-mono bg-white">
+                <option value="100">100</option>
+                <option value="500">500</option>
+                <option value="1000">1000</option>
+                <option value="2500">2500</option>
+                <option value="5000">5000</option>
+              </select>
+
+              <select
+                @change="if ($event.target.value) { applyTemplateById($event.target.value); $event.target.value = ''; }"
+                class="border border-amber-300 bg-amber-50 rounded-lg px-2 py-1 text-xs text-amber-950 font-medium"
+              >
+                <option value="">📚 Vstavi SQL predlogo (npr. NAROCZ_VR)...</option>
+                <template x-for="tpl in templates" :key="tpl.id">
+                  <option :value="tpl.id" x-text="'[' + tpl.kategorija + '] ' + tpl.naziv"></option>
+                </template>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                x-show="detectedActiveSqlParams.length > 0"
+                @click="openSqlParamDialog()"
+                class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-semibold font-mono transition"
+                title="Nastavi vrednosti in tipe zaznanih SQL parametrov"
+              >
+                🎯 Parametri (<span x-text="detectedActiveSqlParams.length"></span>)
+              </button>
+              <button
+                type="button"
+                @click="onRunSqlRequested()"
+                class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+              >
+                ▶ Izvedi SELECT (F9)
+              </button>
+              <button
+                type="button"
+                @click="openSaveQueryDialog('SQL_SELECT', activeTab.sql, activeTab.dbAlias)"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition"
+              >
+                💾 Shrani v `ROSUTIL_SQL`
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            x-model="activeTab.sql"
+            rows="6"
+            spellcheck="false"
+            placeholder="Vpišite bralni SELECT stavek (npr. SELECT * FROM NAROCZ_VR WHERE NAROCZ_ID = 1000) — ukazi DELETE, UPDATE, INSERT in DROP so strogo blokirani!"
+            class="w-full font-mono text-xs bg-slate-900 text-emerald-300 rounded-lg p-3 border border-slate-700 focus:border-indigo-500 focus:outline-none leading-relaxed"
+          ></textarea>
+        </div>
+      </template>
+
+      <!-- OPOZORILO / NAPAKA ZAVIHKA -->
+      <template x-if="activeTab.error">
+        <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-3.5 py-2 text-xs font-medium shrink-0" x-text="'⚠️ ' + activeTab.error"></div>
+      </template>
+
+      <!-- VRSTICA STATUSA IN IZVOZA REZULTATOV -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600 shrink-0">
+        <div class="flex items-center gap-2 font-mono text-[11px]">
+          <span x-text="'Zadetkov: ' + (activeTab.rows?.length || 0)"></span>
+          <span x-show="activeTab.durationMs !== null" x-text="'· Čas: ' + activeTab.durationMs + ' ms'"></span>
+          <span x-show="activeTab.truncated" class="text-amber-700 font-semibold">· (dosežena omejitev vrstic)</span>
+        </div>
+        <div class="flex items-center gap-1.5" x-show="activeTab.rows && activeTab.rows.length > 0">
+          <button type="button" @click="exportActiveTab('xlsx')" class="px-2.5 py-1 rounded bg-white border border-slate-300 hover:bg-slate-50 text-[11px] font-medium">📊 Izvoz XLSX</button>
+          <button type="button" @click="exportActiveTab('csv')" class="px-2.5 py-1 rounded bg-white border border-slate-300 hover:bg-slate-50 text-[11px] font-medium">📄 Izvoz CSV (1250)</button>
+        </div>
+      </div>
+
+      <!-- TABELA REZULTATOV AKTIVNEGA ZAVIHKA -->
+      <div class="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-0">
+        <div class="overflow-auto flex-1">
+          <template x-if="activeTab.loading">
+            <div class="p-10 text-center text-xs text-slate-400 animate-pulse">Izvajam poizvedbo na bazi...</div>
+          </template>
+
+          <template x-if="!activeTab.loading && (!activeTab.rows || activeTab.rows.length === 0)">
+            <div class="p-10 text-center text-xs text-slate-400">
+              Vnesite pogoje in kliknite <strong>Išči / Izvedi (F9)</strong> ali naročite poizvedbo v desnem AI klepetu.
+            </div>
+          </template>
+
+          <!-- Tabela za KRONOLOGIJO -->
+          <template x-if="!activeTab.loading && activeTab.type === 'krono' && activeTab.rows && activeTab.rows.length > 0">
+            <table class="min-w-full text-xs divide-y divide-slate-200" data-grid-filter="true" :data-grid-id="'krono-grid-' + activeTab.id">
+              <thead class="bg-slate-50 sticky top-0 z-10 text-[11px] font-semibold text-slate-600 uppercase">
+                <tr>
+                  <th class="px-2.5 py-2 text-left">ID</th>
+                  <th class="px-2.5 py-2 text-left">Datum in ura</th>
+                  <th class="px-2.5 py-2 text-left">Projekt</th>
+                  <th class="px-2.5 py-2 text-left">Obrat</th>
+                  <th class="px-2.5 py-2 text-left">Oseba</th>
+                  <th class="px-2.5 py-2 text-left">Opis operacije</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <template x-for="r in activeTab.rows" :key="r.KRONOLOG_AI">
+                  <tr class="hover:bg-indigo-50/40">
+                    <td class="px-2.5 py-1.5 font-mono text-slate-500 whitespace-nowrap" x-text="r.KRONOLOG_AI"></td>
+                    <td class="px-2.5 py-1.5 font-mono whitespace-nowrap font-medium text-slate-700" x-text="r.DATUM_URA_FMT || r.DATUM_URA"></td>
+                    <td class="px-2.5 py-1.5 font-mono text-center" x-text="r.PROJEKT_ID"></td>
+                    <td class="px-2.5 py-1.5 font-mono text-center" x-text="r.OBRAT_ID"></td>
+                    <td class="px-2.5 py-1.5 whitespace-nowrap">
+                      <span class="font-mono font-semibold text-slate-800" x-text="r.OSEBA_ID"></span>
+                      <span x-show="r.OSEBA_NAZIV" class="text-slate-500 ml-1" x-text="'(' + r.OSEBA_NAZIV + ')'"></span>
+                    </td>
+                    <td class="px-2.5 py-1.5 font-mono text-[11px] text-slate-800 break-all" x-text="r.OPIS_OPERACIJE"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </template>
+
+          <!-- Dinamična tabela za SQL INTERPRETER -->
+          <template x-if="!activeTab.loading && activeTab.type === 'sql' && activeTab.rows && activeTab.rows.length > 0">
+            <table class="min-w-full text-xs divide-y divide-slate-200" data-grid-filter="true" :data-grid-id="'sql-grid-' + activeTab.id">
+              <thead class="bg-slate-50 sticky top-0 z-10 text-[11px] font-semibold text-slate-600">
+                <tr>
+                  <template x-for="col in activeTab.columns" :key="col">
+                    <th class="px-2.5 py-2 text-left font-mono whitespace-nowrap" x-text="col"></th>
+                  </template>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <template x-for="(row, rIdx) in activeTab.rows" :key="rIdx">
+                  <tr class="hover:bg-emerald-50/40">
+                    <template x-for="col in activeTab.columns" :key="col">
+                      <td class="px-2.5 py-1.5 font-mono text-[11px] text-slate-800 whitespace-nowrap max-w-md truncate" :title="String(row[col] ?? '')" x-text="formatCell(row[col])"></td>
+                    </template>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </template>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- MODAL: SHRANJENE POIZVEDBE V ROSUTIL_SQL -->
+  <div x-show="showSavedListModal" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[85vh] flex flex-col" @click.away="showSavedListModal = false">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">💾 Shranjene poizvedbe v tabeli `<%= roles.savedQueriesDbAlias %>.ROSUTIL_SQL`</h2>
+          <p class="text-[11px] text-slate-500">Kliknite poizvedbo za priklic v nov zavihek.</p>
+        </div>
+        <button type="button" @click="showSavedListModal = false" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-2 flex-1 text-xs">
+        <template x-if="savedQueries.length === 0">
+          <div class="p-6 text-center text-slate-400">V tabeli `ROSUTIL_SQL` še ni shranjenih poizvedb.</div>
+        </template>
+        <template x-for="sq in savedQueries" :key="sq.id">
+          <div class="border border-slate-200 rounded-lg p-3 hover:border-indigo-300 flex items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="font-bold text-slate-800 flex items-center gap-2">
+                <span x-text="sq.naziv"></span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100" x-text="sq.dbAlias"></span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700" x-text="sq.tip"></span>
+              </div>
+              <div class="text-slate-500 text-[11px]" x-text="sq.opis"></div>
+              <pre class="text-[10px] bg-slate-900 text-slate-200 p-2 rounded overflow-x-auto max-h-24" x-text="sq.sqlText"></pre>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button type="button" @click="loadSavedIntoNewTab(sq)" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded">Odpri v tabu</button>
+              <button type="button" @click="removeSavedQuery(sq.id)" class="px-3 py-1 border border-rose-200 text-rose-600 hover:bg-rose-50 rounded">Briši</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SHRANI TRENUTNO POIZVEDBO V ROSUTIL_SQL -->
+  <div x-show="saveDialog.open" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-lg w-full p-5 space-y-3 text-xs" @click.away="saveDialog.open = false">
+      <h2 class="text-sm font-bold text-slate-800">💾 Shrani ponavljajočo se poizvedbo v `ROSUTIL_SQL`</h2>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Naziv poizvedbe</label>
+        <input type="text" x-model="saveDialog.naziv" placeholder="npr. Pregled PARADIŽNIK v naročilih" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Opis</label>
+        <input type="text" x-model="saveDialog.opis" placeholder="Kratek opis za serviserje..." class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">SQL stavek</label>
+        <textarea x-model="saveDialog.sqlText" rows="4" class="w-full font-mono bg-slate-50 border border-slate-300 rounded p-2 text-[11px]"></textarea>
+      </div>
+      <label class="inline-flex items-center gap-2">
+        <input type="checkbox" x-model="saveDialog.javno" />
+        <span>Javno vidno vsem serviserjem (`JAVNO = 1`)</span>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" @click="saveDialog.open = false" class="px-3 py-1.5 border border-slate-300 rounded-lg">Prekliči</button>
+        <button type="button" @click="submitSaveQuery()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg">Shrani</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KNJIŽNICA SQL PREDLOG (SQL TEMPLATES) -->
+  <div x-show="showTemplatesModal" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[85vh] flex flex-col" @click.away="showTemplatesModal = false">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">📚 Naša knjižnica SQL SELECT predlog (`config/sqlTemplates.json`)</h2>
+          <p class="text-[11px] text-slate-500">Izberite predlogo (npr. `NAROCZ_VR`), po potrebi jo uredite v SQL Interpreterju in poženite.</p>
+        </div>
+        <button type="button" @click="showTemplatesModal = false" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-2.5 flex-1 text-xs">
+        <template x-for="tpl in templates" :key="tpl.id">
+          <div class="border border-slate-200 rounded-lg p-3 hover:border-amber-400 flex items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="font-bold text-slate-800">
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 mr-1" x-text="tpl.kategorija"></span>
+                <span x-text="tpl.naziv"></span>
+              </div>
+              <div class="text-[11px] text-slate-500" x-text="tpl.opis"></div>
+              <pre class="text-[10px] bg-slate-900 text-emerald-300 p-2 rounded overflow-x-auto max-h-28" x-text="tpl.sql"></pre>
+            </div>
+            <button
+              type="button"
+              @click="openTemplateInNewSqlTab(tpl)"
+              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded shrink-0"
+            >
+              Odpri v SQL tabu
+            </button>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- F2 MODAL: ISKALNIK OSEBJA (/lookup/osebje) -->
+  <div x-show="osebaModal.open" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-lg w-full p-4 space-y-3 text-xs" @click.away="osebaModal.open = false">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-sm">🔍 F2 Iskalnik osebja (`OSEBJE`)</h3>
+        <button type="button" @click="osebaModal.open = false">✕</button>
+      </div>
+      <div class="flex gap-1.5">
+        <input
+          type="text"
+          x-model="osebaModal.q"
+          @input.debounce.250ms="searchOsebje()"
+          placeholder="Ime, priimek, šifra OSEBA_ID ali uporabniško ime..."
+          class="flex-1 border border-slate-300 rounded px-2.5 py-1.5"
+        />
+      </div>
+      <div class="max-h-64 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded">
+        <template x-for="o in osebaModal.items" :key="o.OSEBA_ID || o.id">
+          <button
+            type="button"
+            @click="selectOseba(o)"
+            class="w-full text-left px-3 py-1.5 hover:bg-indigo-50 flex items-center justify-between"
+          >
+            <span class="font-medium" x-text="o.NAZIV || o.naziv || o.UPORABNISKO_IME"></span>
+            <span class="font-mono text-slate-500" x-text="'ID: ' + (o.OSEBA_ID ?? o.id)"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VNOS SQL PARAMETROV (:param / @param) Z AVTOMATSKO DOLOČITVIJO IN IZBIRO TIPA -->
+  <div
+    x-show="sqlParamModal.open"
+    x-cloak
+    @keydown.escape.window="sqlParamModal.open = false"
+    class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4"
+  >
+    <form
+      @submit.prevent="confirmSqlParamDialog()"
+      @click.away="sqlParamModal.open = false"
+      class="bg-white rounded-xl shadow-2xl border border-slate-200 max-w-xl w-full p-5 space-y-3.5 text-xs"
+    >
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">🎯 Vnos SQL parametrov pred izvedbo</h3>
+          <p class="text-[11px] text-slate-500">
+            Tip je predlagan samodejno iz imena/konteksta v SQL stavku — po želji ga lahko spremenite ročno.
+          </p>
+        </div>
+        <button type="button" @click="sqlParamModal.open = false" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+
+      <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+        <template x-for="(prm, idx) in sqlParamModal.items" :key="prm.name">
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-4">
+              <div class="font-mono font-bold text-indigo-900 text-xs" x-text="prm.syntax"></div>
+              <div class="text-[10px] text-slate-400" x-text="'Zaznano: ' + prm.inferredType"></div>
+            </div>
+
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Tip parametra</label>
+              <select
+                x-model="prm.type"
+                class="w-full border border-slate-300 rounded-lg px-2 py-1.5 font-mono text-[11px] bg-white focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="AUTO">AUTO (samodejno)</option>
+                <option value="INT">INT (celo št.)</option>
+                <option value="FLOAT">FLOAT (decimalno)</option>
+                <option value="STRING">STRING (niz)</option>
+                <option value="DATE">DATE (datum)</option>
+                <option value="DATETIME">DATETIME (datum+ura)</option>
+                <option value="INT_LIST">SEZNAM ŠTEVIL (IN)</option>
+                <option value="STRING_LIST">SEZNAM NIZOV (IN)</option>
+                <option value="NULL">NULL (prazno)</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-5">
+              <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Vrednost</label>
+              <input
+                type="text"
+                :id="'sql-param-input-' + idx"
+                x-model="prm.value"
+                :disabled="prm.type === 'NULL'"
+                :placeholder="placeholderForParamType(prm.type)"
+                class="w-full border border-indigo-300 rounded-lg px-2.5 py-1.5 font-mono text-xs bg-white focus:border-indigo-600 focus:outline-none disabled:bg-slate-200 disabled:text-slate-400"
+              />
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <span class="text-[10px] text-slate-400">Pritisnite <code>Enter</code> za takojšnjo izvedbo poizvedbe.</span>
+        <div class="flex gap-2">
+          <button type="button" @click="sqlParamModal.open = false" class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50">
+            Prekliči
+          </button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+            ▶ Potrdi in izvedi SELECT
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function kronologijaSqlWorkspace() {
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    var now = new Date();
+    var weekAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7);
+    var defOd = pad(weekAgo.getDate()) + '.' + pad(weekAgo.getMonth() + 1) + '.' + weekAgo.getFullYear() + ' 00:00';
+    var defDo = pad(now.getDate()) + '.' + pad(now.getMonth() + 1) + '.' + now.getFullYear() + ' 23:59';
+
+    return {
+      tabSeq: 1,
+      tabs: [],
+      activeTabId: 1,
+      templates: <%- JSON.stringify(templates || []) %>,
+      savedQueries: [],
+      showSavedListModal: false,
+      showTemplatesModal: false,
+      saveDialog: { open: false, tip: 'SQL_SELECT', naziv: '', opis: '', sqlText: '', dbAlias: 'GASTRO', javno: true },
+      osebaModal: { open: false, q: '', items: [] },
+      sqlParamModal: { open: false, items: [] },
+
+      get activeTab() {
+        return this.tabs.find((t) => t.id === this.activeTabId) || this.tabs[0] || null;
+      },
+
+      get detectedActiveSqlParams() {
+        if (!this.activeTab || this.activeTab.type !== 'sql') return [];
+        return this.extractClientSqlParameters(this.activeTab.sql || '');
+      },
+
+      init() {
+        var initType = '<%= initialTabType %>';
+        if (initType === 'sql') {
+          this.addSqlTab();
+        } else {
+          this.addKronologijaTab();
+        }
+        this.refreshSavedQueries();
+
+        var self = this;
+        window.getRosAiScreenContext = function () {
+          var t = self.activeTab;
+          if (!t) return { module: 'kronologija' };
+          return {
+            module: t.type === 'sql' ? 'sql-interpreter' : 'kronologija',
+            activeTabTitle: t.title,
+            dbAlias: t.type === 'sql' ? t.dbAlias : t.filters.dbAlias,
+            kronologijaFilters: t.type === 'krono' ? t.filters : null,
+            currentSql: t.type === 'sql' ? t.sql : t.generatedSql
+          };
+        };
+
+        window.addEventListener('ros-ai:ui-effect', function (ev) {
+          var eff = ev.detail || {};
+          if (eff.type === 'KRONOLOGIJA_TAB_RESULT') {
+            var p = eff.payload || {};
+            var targetTab = (!eff.openNewTab && self.activeTab && self.activeTab.type === 'krono')
+              ? self.activeTab
+              : self.addKronologijaTab(eff.tabTitle || 'AI Kronologija');
+            if (p.filters) {
+              targetTab.filters = Object.assign({}, targetTab.filters, p.filters);
+            }
+            targetTab.title = eff.tabTitle || targetTab.title;
+            targetTab.rows = p.rows || [];
+            targetTab.rowCount = p.rowCount ?? (p.rows ? p.rows.length : 0);
+            targetTab.generatedSql = p.generatedSql || '';
+            targetTab.durationMs = p.durationMs ?? null;
+            targetTab.truncated = Boolean(p.truncated);
+            targetTab.error = p.ok === false ? p.error : '';
+            self.activeTabId = targetTab.id;
+          } else if (eff.type === 'SQL_TAB_OPEN') {
+            var sTab = (self.activeTab && self.activeTab.type === 'sql' && !self.activeTab.sql.trim())
+              ? self.activeTab
+              : self.addSqlTab(eff.tabTitle || 'SQL Interpreter', eff.sql || '', eff.dbAlias || 'GASTRO');
+            sTab.title = eff.tabTitle || sTab.title;
+            sTab.sql = eff.sql || sTab.sql;
+            sTab.dbAlias = eff.dbAlias || sTab.dbAlias;
+            sTab.error = eff.error || '';
+            if (eff.result) {
+              sTab.columns = eff.result.columns || [];
+              sTab.rows = eff.result.rows || [];
+              sTab.rowCount = eff.result.rowCount ?? 0;
+              sTab.durationMs = eff.result.durationMs ?? null;
+              sTab.truncated = Boolean(eff.result.truncated);
+            }
+            self.activeTabId = sTab.id;
+          } else if (eff.type === 'SAVED_QUERIES_REFRESH') {
+            self.refreshSavedQueries();
+          }
+        });
+      },
+
+      addKronologijaTab(customTitle) {
+        const id = this.tabSeq++;
+        const tab = {
+          id,
+          type: 'krono',
+          title: customTitle || ('Kronologija #' + id),
+          loading: false,
+          error: '',
+          generatedSql: '',
+          rows: [],
+          rowCount: null,
+          durationMs: null,
+          truncated: false,
+          filters: {
+            dbAlias: '<%= roles.primaryDataDbAlias %>',
+            tableName: 'KRONOLOGIJA',
+            datumOd: defOd,
+            datumDo: defDo,
+            projektId: '',
+            obratId: '',
+            osebaId: '',
+            like1: '',
+            like2: '',
+            like2Op: 'AND',
+            limit: 500
+          }
+        };
+        this.tabs.push(tab);
+        this.activeTabId = id;
+        return tab;
+      },
+
+      addSqlTab(customTitle, initialSql, initialAlias) {
+        const id = this.tabSeq++;
+        const tab = {
+          id,
+          type: 'sql',
+          title: customTitle || ('SQL #' + id),
+          dbAlias: initialAlias || '<%= roles.primaryDataDbAlias %>',
+          maxRows: 500,
+          sql: initialSql || 'SELECT\n  GL.NAROCZ_ID,\n  VR.NAROCZVR_AI,\n  VR.NIVO4_ID,\n  VR.NAZIV,\n  VR.KOLICINA,\n  VR.STATUS_NAROCILA\nFROM NAROCZ_GL GL\nINNER JOIN NAROCZ_VR VR ON VR.NAROCZ_ID = GL.NAROCZ_ID\nWHERE GL.NAROCZ_ID = :narocz_id\nORDER BY VR.NAROCZVR_AI DESC',
+          paramMemory: {},
+          loading: false,
+          error: '',
+          columns: [],
+          rows: [],
+          rowCount: null,
+          durationMs: null,
+          truncated: false
+        };
+        this.tabs.push(tab);
+        this.activeTabId = id;
+        return tab;
+      },
+
+      closeTab(id) {
+        if (this.tabs.length <= 1) return;
+        const idx = this.tabs.findIndex((t) => t.id === id);
+        this.tabs = this.tabs.filter((t) => t.id !== id);
+        if (this.activeTabId === id) {
+          this.activeTabId = this.tabs[Math.max(0, idx - 1)].id;
+        }
+      },
+
+      onF9() {
+        if (!this.activeTab) return;
+        if (this.activeTab.type === 'krono') this.runKronologijaSearch(false);
+        else if (this.sqlParamModal.open) this.confirmSqlParamDialog();
+        else this.onRunSqlRequested();
+      },
+
+      placeholderForParamType(type) {
+        switch (type) {
+          case 'INT': return 'celo število (npr. 4679859)';
+          case 'FLOAT': return 'decimalno število (npr. 12.50)';
+          case 'DATE': return 'DD.MM.YYYY (npr. 25.11.2026)';
+          case 'DATETIME': return 'DD.MM.YYYY HH:MM (npr. 25.11.2026 10:20)';
+          case 'INT_LIST': return 'npr. 101, 102, 105';
+          case 'STRING_LIST': return 'npr. KASA, NAROCILA';
+          case 'STRING': return 'besedilo ali %vzorec%';
+          case 'NULL': return 'NULL';
+          default: return 'vrednost (število, datum ali niz)';
+        }
+      },
+
+      inferClientParamType(paramName, beforeSqlSnippet) {
+        var lowName = String(paramName || '').toLowerCase();
+        var prevTokens = String(beforeSqlSnippet || '').trim().toUpperCase();
+        if (/\bIN\s*\(\s*$/.test(prevTokens)) {
+          return /(id|ai|st|stev|obr|proj|oseb|sif)/i.test(lowName) ? 'INT_LIST' : 'STRING_LIST';
+        }
+        if (/\bLIKE(?:\s+(?:UPPER|LOWER)\s*\()?\s*$/.test(prevTokens)) {
+          return 'STRING';
+        }
+        var colMatch = prevTokens.match(/([A-Z0-9_.]+)\s*(?:=|<>|!=|>=|<=|>|<|\bBETWEEN\b|\bAND\b)\s*$/);
+        var colHint = colMatch ? colMatch[1].split('.').pop().toLowerCase() : '';
+        var combined = lowName + ' ' + colHint;
+        if (/(datum_ura|cas|timestamp|datetime|ura)/i.test(combined)) return 'DATETIME';
+        if (/(datum|date|rok_dobave|velja_od|velja_do|rojstvo)/i.test(combined) || /^(od|do|d_od|d_do)$/i.test(lowName)) return 'DATE';
+        if (/(^id$|_id$|id$|_ai$|ai$|^leto$|^obrat|^projekt|^oseba|^pozicija|^status_id|^tip_id|^st_|stevilka_id)/i.test(lowName) ||
+            /(^id$|_id$|_ai$|^leto$|^obrat_id$|^projekt_id$|^oseba_id$|^pozicija$)/i.test(colHint)) return 'INT';
+        if (/(znesek|cena|kolicina|popust|davek|vrednost_num|teza|procent|stopnja)/i.test(combined)) return 'FLOAT';
+        if (/(naziv|opis|ime|opomba|sifra|konto|email|barkoda|bar_code|kljuc|vzorec|tekst)/i.test(combined)) return 'STRING';
+        return 'AUTO';
+      },
+
+      extractClientSqlParameters(rawSql) {
+        var s = String(rawSql || '');
+        var masked = '';
+        var i = 0;
+        while (i < s.length) {
+          var c = s[i], nx = s[i + 1];
+          if (c === '-' && nx === '-') { i += 2; while (i < s.length && s[i] !== '\n') i++; masked += ' '; continue; }
+          if (c === '/' && nx === '*') { i += 2; while (i < s.length && !(s[i] === '*' && s[i + 1] === '/')) i++; i += 2; masked += ' '; continue; }
+          if (c === "'") {
+            masked += "'STR'"; i++;
+            while (i < s.length) {
+              if (s[i] === "'" && s[i + 1] === "'") { i += 2; continue; }
+              if (s[i] === "'") { i++; break; }
+              i++;
+            }
+            continue;
+          }
+          if (c === '"') { masked += '"ID"'; i++; while (i < s.length && s[i] !== '"') i++; i++; continue; }
+          masked += c;
+          i++;
+        }
+
+        var found = new Map();
+        var k = 0;
+        while (k < masked.length) {
+          var ch = masked[k], next = masked[k + 1];
+          if ((ch === ':' && next === ':') || (ch === '@' && next === '@')) { k += 2; continue; }
+          if ((ch === ':' || ch === '@') && /[A-Za-z_]/.test(next || '')) {
+            var j = k + 1;
+            while (j < masked.length && /[A-Za-z0-9_]/.test(masked[j])) j++;
+            var name = masked.slice(k + 1, j);
+            var uKey = name.toUpperCase();
+            if (!found.has(uKey)) {
+              var beforeSnippet = masked.slice(Math.max(0, k - 60), k);
+              found.set(uKey, {
+                name: name,
+                syntax: ch + name,
+                inferredType: this.inferClientParamType(name, beforeSnippet)
+              });
+            }
+            k = j;
+            continue;
+          }
+          k++;
+        }
+        return Array.from(found.values());
+      },
+
+      openSqlParamDialog() {
+        const tab = this.activeTab;
+        if (!tab || tab.type !== 'sql') return;
+        const detected = this.extractClientSqlParameters(tab.sql || '');
+        if (detected.length === 0) return;
+        const mem = tab.paramMemory || {};
+        this.sqlParamModal.items = detected.map((p) => {
+          const prev = mem[p.name.toUpperCase()];
+          return {
+            name: p.name,
+            syntax: p.syntax,
+            inferredType: p.inferredType,
+            type: prev?.type || p.inferredType || 'AUTO',
+            value: prev?.value !== undefined ? prev.value : ''
+          };
+        });
+        this.sqlParamModal.open = true;
+        this.$nextTick(() => {
+          const firstInput = document.getElementById('sql-param-input-0');
+          if (firstInput) {
+            firstInput.focus();
+            firstInput.select();
+          }
+        });
+      },
+
+      onRunSqlRequested() {
+        const tab = this.activeTab;
+        if (!tab || tab.type !== 'sql') return;
+        const detected = this.extractClientSqlParameters(tab.sql || '');
+        if (detected.length > 0) {
+          this.openSqlParamDialog();
+          return;
+        }
+        this.executeSqlWithBinds({}, {});
+      },
+
+      confirmSqlParamDialog() {
+        const tab = this.activeTab;
+        if (!tab || tab.type !== 'sql') return;
+        const binds = {};
+        const paramTypes = {};
+        tab.paramMemory = tab.paramMemory || {};
+
+        for (const item of this.sqlParamModal.items) {
+          binds[item.name] = item.type === 'NULL' ? null : item.value;
+          paramTypes[item.name] = item.type;
+          tab.paramMemory[item.name.toUpperCase()] = {
+            type: item.type,
+            value: item.value
+          };
+        }
+        this.sqlParamModal.open = false;
+        this.executeSqlWithBinds(binds, paramTypes);
+      },
+
+      setQuickDate(preset) {
+        if (!this.activeTab || this.activeTab.type !== 'krono') return;
+        const d = new Date();
+        const fmt = (dt) => pad(dt.getDate()) + '.' + pad(dt.getMonth() + 1) + '.' + dt.getFullYear() + ' ' + pad(dt.getHours()) + ':' + pad(dt.getMinutes());
+        if (preset === 'today') {
+          const s = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0);
+          const e = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59);
+          this.activeTab.filters.datumOd = fmt(s);
+          this.activeTab.filters.datumDo = fmt(e);
+        } else if (preset === '1h') {
+          const s = new Date(d.getTime() - 60 * 60 * 1000);
+          this.activeTab.filters.datumOd = fmt(s);
+          this.activeTab.filters.datumDo = fmt(d);
+        } else if (preset === '7d') {
+          const s = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7, 0, 0);
+          const e = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59);
+          this.activeTab.filters.datumOd = fmt(s);
+          this.activeTab.filters.datumDo = fmt(e);
+        }
+      },
+
+      async runKronologijaSearch(inNewTab) {
+        const srcTab = this.activeTab;
+        if (!srcTab) return;
+        const target = inNewTab
+          ? this.addKronologijaTab()
+          : srcTab;
+        if (inNewTab) {
+          target.filters = JSON.parse(JSON.stringify(srcTab.filters));
+        }
+        target.loading = true;
+        target.error = '';
+        try {
+          const r = await fetch('/api/kronologija/search', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(target.filters)
+          });
+          const d = await r.json();
+          target.generatedSql = d.generatedSql || '';
+          if (!d.ok) {
+            target.error = d.error || 'Napaka pri poizvedbi.';
+            target.rows = [];
+            target.rowCount = 0;
+            return;
+          }
+          target.rows = d.rows || [];
+          target.rowCount = d.rowCount ?? 0;
+          target.durationMs = d.durationMs ?? 0;
+          target.truncated = Boolean(d.truncated);
+          const labelHint = target.filters.like1 || (target.filters.osebaId ? 'oseba ' + target.filters.osebaId : target.filters.tableName);
+          target.title = (target.filters.tableName === 'NAROC_KRONOLOGIJA' ? 'Naročila: ' : target.filters.dbAlias + ': ') + labelHint;
+        } catch (err) {
+          target.error = err.message;
+        } finally {
+          target.loading = false;
+        }
+      },
+
+      async executeSqlWithBinds(binds, paramTypes) {
+        const tab = this.activeTab;
+        if (!tab || tab.type !== 'sql') return;
+        tab.loading = true;
+        tab.error = '';
+        try {
+          const r = await fetch('/api/sql/execute', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sql: tab.sql,
+              dbAlias: tab.dbAlias,
+              maxRows: Number(tab.maxRows || 500),
+              binds: binds || {},
+              paramTypes: paramTypes || {}
+            })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) {
+            if (d.code === 'MISSING_SQL_PARAMS') {
+              this.openSqlParamDialog();
+              return;
+            }
+            tab.error = d.error || 'Poizvedba zavrnjena.';
+            tab.rows = [];
+            tab.columns = [];
+            tab.rowCount = 0;
+            return;
+          }
+          tab.columns = d.columns || [];
+          tab.rows = d.rows || [];
+          tab.rowCount = d.rowCount ?? 0;
+          tab.durationMs = d.durationMs ?? 0;
+          tab.truncated = Boolean(d.truncated);
+        } catch (err) {
+          tab.error = err.message;
+        } finally {
+          tab.loading = false;
+        }
+      },
+
+      applyTemplateById(id) {
+        const tpl = this.templates.find((t) => t.id === id);
+        if (!tpl || !this.activeTab || this.activeTab.type !== 'sql') return;
+        this.activeTab.sql = tpl.sql;
+        if (tpl.dbAlias) this.activeTab.dbAlias = tpl.dbAlias;
+        this.activeTab.title = 'SQL: ' + tpl.naziv.slice(0, 22);
+      },
+
+      openTemplateInNewSqlTab(tpl) {
+        this.showTemplatesModal = false;
+        this.addSqlTab('SQL: ' + tpl.naziv.slice(0, 22), tpl.sql, tpl.dbAlias || 'GASTRO');
+      },
+
+      openGeneratedInSqlTab() {
+        if (!this.activeTab?.generatedSql) return;
+        this.addSqlTab('SQL iz Kronologije', this.activeTab.generatedSql, this.activeTab.filters.dbAlias);
+      },
+
+      async refreshSavedQueries() {
+        try {
+          const r = await fetch('/api/saved-queries');
+          const d = await r.json();
+          if (d.ok) this.savedQueries = d.items || [];
+        } catch (_) {}
+      },
+
+      openSavedModal() {
+        this.refreshSavedQueries();
+        this.showSavedListModal = true;
+      },
+
+      openSaveQueryDialog(tip, sqlText, dbAlias) {
+        this.saveDialog = {
+          open: true,
+          tip,
+          naziv: this.activeTab?.title || '',
+          opis: '',
+          sqlText: sqlText || '',
+          dbAlias: dbAlias || 'GASTRO',
+          javno: true
+        };
+      },
+
+      async submitSaveQuery() {
+        try {
+          const r = await fetch('/api/saved-queries/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.saveDialog)
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || 'Napaka shranjevanja.');
+          this.saveDialog.open = false;
+          await this.refreshSavedQueries();
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      loadSavedIntoNewTab(sq) {
+        this.showSavedListModal = false;
+        this.addSqlTab(sq.naziv, sq.sqlText, sq.dbAlias || 'GASTRO');
+      },
+
+      async removeSavedQuery(id) {
+        if (!confirm('Izbrišem shranjeno poizvedbo?')) return;
+        await fetch('/api/saved-queries/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        await this.refreshSavedQueries();
+      },
+
+      async openOsebaLookup() {
+        this.osebaModal.open = true;
+        await this.searchOsebje();
+      },
+
+      async searchOsebje() {
+        try {
+          const r = await fetch('/lookup/osebje?q=' + encodeURIComponent(this.osebaModal.q || ''));
+          const d = await r.json();
+          this.osebaModal.items = Array.isArray(d) ? d : (d.items || d.rows || []);
+        } catch (_) {
+          this.osebaModal.items = [];
+        }
+      },
+
+      selectOseba(o) {
+        if (this.activeTab && this.activeTab.type === 'krono') {
+          this.activeTab.filters.osebaId = String(o.OSEBA_ID ?? o.id ?? '');
+        }
+        this.osebaModal.open = false;
+      },
+
+      formatCell(val) {
+        if (val === null || val === undefined) return '';
+        if (typeof val === 'object') return JSON.stringify(val);
+        return String(val);
+      },
+
+      async exportActiveTab(format) {
+        if (!this.activeTab?.rows?.length) return;
+        const resp = await fetch('/api/export-rows', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            format,
+            filename: this.activeTab.title || 'rezultati',
+            rows: this.activeTab.rows
+          })
+        });
+        if (!resp.ok) return alert('Izvoz ni uspel.');
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'izvoz.' + format;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    };
+  }
+</script>

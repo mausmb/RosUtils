@@ -1,0 +1,674 @@
+[
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "IzravnavaNaziv",
+    "privzeto": "Izravnava",
+    "tip": "STRING",
+    "opis": "Naziv postavke za parsko izravnavo (ParskaIzravnava)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "IzravnavaKonto",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Konto za parsko izravnavo (prazno = izravnava izklopljena)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "IzravnavaTarifa",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Privzeta tarifa DDV za parsko izravnavo"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "IzravnavaTarifaPogoj",
+    "privzeto": "(36,51)",
+    "tip": "STRING",
+    "opis": "Seznam tarif, ki izključijo parsko izravnavo"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "TaksaTarifaId",
+    "privzeto": "113",
+    "tip": "INT",
+    "opis": "Šifra tarife za turistično takso"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PROVIZIJAOBRACUNA",
+    "privzeto": "DA",
+    "tip": "BOOL",
+    "opis": "Obračun provizije na fakturi"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ProvSeNeOdstejeZaPlacilo",
+    "privzeto": "DA",
+    "tip": "BOOL",
+    "opis": "Provizija se ne odšteje od zneska za plačilo"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PROVIZIJABRUTO",
+    "privzeto": "DA",
+    "tip": "BOOL",
+    "opis": "Osnova za provizijo je bruto znesek"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PROVIZIJAPOPUST",
+    "privzeto": "DA",
+    "tip": "BOOL",
+    "opis": "Upoštevanje popusta pri izračunu provizije"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ALOTMAPROVIZIJA",
+    "privzeto": "DA",
+    "tip": "BOOL",
+    "opis": "Alotma provizija"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "DDV",
+    "privzeto": "DA",
+    "tip": "BOOL",
+    "opis": "Obračun DDV aktiven"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "IZPISDAVEK",
+    "privzeto": "NE",
+    "tip": "BOOL",
+    "opis": "Dodatni izpis davka po vrsticah"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "KontrolaDatumZaklepanja",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Preverjanje datuma zaklepanja ob vnosu/urejanju fakture"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "KontrolaVsehDatumovFakture",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Strožja kontrola vseh datumov na fakturi"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "KontrolaDatumValute",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Kontrola datuma valute glede na datum računa"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "datumddvodpreme",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Datum DDV se nastavi na datum odpreme/izvedbe"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "DatumDobavniceFakture",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prenos datuma dobavnice na fakturo"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "RocnoZakljucevanje",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Ročno zaključevanje faktur pred izpisom/pošiljanjem"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "LINKDNINAZAJ",
+    "privzeto": "30",
+    "tip": "INT",
+    "opis": "Privzeto obdobje (dni nazaj) pri iskanju dobavnic"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "DNINAZAJ",
+    "privzeto": "7",
+    "tip": "INT",
+    "opis": "Privzeti filter seznama faktur (dni nazaj)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "EDITNAZAJ",
+    "privzeto": "21",
+    "tip": "INT",
+    "opis": "Število dni nazaj, ko je urejanje še dovoljeno"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "lockdninazaj",
+    "privzeto": "30",
+    "tip": "INT",
+    "opis": "Meja dni nazaj za zaklepanje"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "NacinFakturiranja",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Način fakturiranja (0=standard)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "OceObratFakt",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Nadrejeni obrat fakturiranja"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "SpremeniObrat",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Dovoljena menjava obrata v aplikaciji"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "SpremeniStrmVr",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Dovoljeno spreminjanje STRM na posamezni vrstici"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PrikazPoFirmi",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Filtriranje in ločevanje faktur po firmi"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "TujaPisava",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Uporaba NVARCHAR2 polj (NAZIVN, OPOMBAN) za tuje pisave"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ModelSklica",
+    "privzeto": "3",
+    "tip": "INT",
+    "opis": "Model izračuna sklica na številko (1=Krka, 2=Terme MB, 3=ROS, 6=Čatež, 7=Sava, 11=Rogaška, 12=Alpinea)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "model01",
+    "privzeto": "SI00 ",
+    "tip": "STRING",
+    "opis": "Predpona modela sklica na številko (npr. SI00 )"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PRENOSGKSK",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Prenos v glavno knjigo / saldakonte (0/1)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "gdprpartner",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "GDPR beleženje vpogledov v partnerje"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "MiceFakture",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop modula MICE za fakturiranje"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "ZdrDobavnice",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop modula ZDR dobavnic"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HisPrenosStoritveModel",
+    "privzeto": "1",
+    "tip": "INT",
+    "opis": "Model prenosa HIS postavk (1=standard, 2=zbirno po storitvah, 3=po sobah)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HIS_strm_original",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Ohrani izvorno stroškovno mesto iz HIS postavke"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HisPrenosZaokrozi",
+    "privzeto": "1",
+    "tip": "STRING",
+    "opis": "Zaokroževanje pri prenosu iz HIS (0 / 0,5 / 1)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PrenosHisVopombo",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Zapis seznama HIS dobavnic in gostov v opombo fakture"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "NazivHisDobavnica",
+    "privzeto": "HIS dobavnica: ",
+    "tip": "STRING",
+    "opis": "Predpona opisa HIS dobavnice"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "recepc_pogodbe",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prenos recepcijske pogodbe na fakturo"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "recprovizija",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Prenos provizije iz recepcijskega računa"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "catez",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Poseben režim provizije (Čatež)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "Modelpalace",
+    "privzeto": "DA",
+    "tip": "BOOL",
+    "opis": "Model Palace za opisi in postavitev HIS izpisa"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "FIRMA",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Privzeta šifra firme pri PrikazPoFirmi"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "GlavaFaktureDevizna",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Devizna glava fakture pri prenosu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PrenosAvansi",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop prenosa avansov na fakture"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "AvansiVtabeli",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vodenje in črpanje avansov v tabeli FAKTAVANSI"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "AvansiProporcionalno",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Proporcionalno razporejanje avansa po tarifah"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "KontoAvansi",
+    "privzeto": "230099",
+    "tip": "STRING",
+    "opis": "Konto za knjiženje avansov"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HisPlaciloAvansi",
+    "privzeto": "38",
+    "tip": "STRING",
+    "opis": "Šifra plačilnega sredstva za avanse v HIS"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "TIPPLACILOAVANS",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Šifra plačila za avans"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "TIPPLACILOAVANSSEZNAM",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Seznam šifer plačil za avans (npr. 31,32)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "AvansRezervacijaKrka",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Poseben režim rezervacij avansov (Krka)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PrenosZaprtih",
+    "privzeto": "NE",
+    "tip": "BOOL",
+    "opis": "Prenos že zaprtih dobavnic"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "globalizvor",
+    "privzeto": "FAKTURE",
+    "tip": "STRING",
+    "opis": "Izvor dokumenta pri prenosu iz recepcije"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "StornoDatumStoritve",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Ohrani datum storitve pri stornu fakture"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "StornoDatumOdpreme",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Ohrani datum odpreme pri stornu fakture"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "storno_vp_spremeni",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Sprememba vrste prometa ob stornu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HtmlIzpisFaktur",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Uporaba HTML5 izpisa faktur iz tabele FAKTIZPIS"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HtmlHeaderVisinaMm",
+    "privzeto": "28",
+    "tip": "INT",
+    "opis": "Višina glave HTML izpisa (mm)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HtmlFooterVisinaMm",
+    "privzeto": "34",
+    "tip": "INT",
+    "opis": "Višina noge HTML izpisa (mm)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HtmlFooterSirinaPct",
+    "privzeto": "100",
+    "tip": "INT",
+    "opis": "Širina noge HTML izpisa (%)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HtmlIzpisGlavaSlika",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz slike glave na HTML izpisu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HtmlIzpisNogaSlika",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz slike noge na HTML izpisu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "HtmlIzpisPodpis",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Prikaz slike podpisa na HTML izpisu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "UPNposebej",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Izpis UPN QR položnice na ločeni strani"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "PrintPredracunDirektor",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Izpis podpisa direktorja na predračunu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "NAZIVODPREME",
+    "privzeto": "Datum izvedbe:",
+    "tip": "STRING",
+    "opis": "Oznaka datuma odpreme/izvedbe na izpisu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "UJPfakture",
+    "privzeto": "1",
+    "tip": "BOOL",
+    "opis": "Podpora za UJP e-račune"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "BizBoxAktiven",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop pošiljanja e-računov preko BizBox"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "DsPrilogeFaktur",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Priloge faktur v dokumentnem sistemu"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "defURL",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "URL spletnega servisa Dokumentnega sistema (WebService1.asmx)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "defurlservice1",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "URL spletnega servisa BizBox / ROS (Service1.asmx)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "EmailBcc",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Skrita kopija (BCC) pri pošiljanju faktur po e-pošti"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "EmailReplyTo",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Nastavi Reply-To pri pošiljanju po e-pošti"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "EmailFromOseba",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Pošiljatelj e-pošte iz prijavljene osebe"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "EmailXML",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Priloži e-SLOG XML k e-pošti"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "EmailXMLjezik",
+    "privzeto": "1",
+    "tip": "INT",
+    "opis": "Jezik XML priloge pri e-pošti"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "EmailPriloge",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Priloži DS priloge pri pošiljanju po e-pošti"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "SMTPSERVERNAME",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "SMTP strežnik za pošiljanje faktur po e-pošti"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "SMTPPORT",
+    "privzeto": "25",
+    "tip": "INT",
+    "opis": "SMTP vrata"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "SMTPUSERNAME",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "SMTP uporabniško ime"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "MailPredmet",
+    "privzeto": "Račun",
+    "tip": "STRING",
+    "opis": "Privzeti predmet e-pošte pri pošiljanju fakture"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "MailTelo",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "Privzeto besedilo e-pošte pri pošiljanju fakture"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "FISKALIZACIJA",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Vklop FURS davčnega potrjevanja računov"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "Furs_VseFakture",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Fiskaliziraj vse fakture (ne le gotovinskih)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "fiskalnidobropis",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Fiskalizacija dobropisov"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "F_FAKTURA_ID",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Uporabi FURS številko računa kot USER_FAKTURA_ID"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "F_POSLOVNI_PROSTOR_ID",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "FURS oznaka poslovnega prostora"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "F_POS_ID",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "FURS oznaka elektronske naprave (POS)"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "F_LINK1",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "FURS primarni URL"
+  },
+  {
+    "sekcija": "PARAMETRI",
+    "kljuc": "F_LINK2",
+    "privzeto": "",
+    "tip": "STRING",
+    "opis": "FURS rezervni URL"
+  },
+  {
+    "sekcija": "PRIORITETE",
+    "kljuc": "ŠTEVILKA PROJEKTA",
+    "privzeto": "15",
+    "tip": "INT",
+    "opis": "Šifra projekta Fakture v PRIORITETE_* in KRONOLOGIJA"
+  },
+  {
+    "sekcija": "PRIORITETE",
+    "kljuc": "UPORABIM PRIORITETE",
+    "privzeto": "0",
+    "tip": "BOOL",
+    "opis": "Preverjanje pravic v PRIORITETE_OSEBJA"
+  },
+  {
+    "sekcija": "WEB",
+    "kljuc": "SESSION_TIMEOUT_MIN",
+    "privzeto": "480",
+    "tip": "INT",
+    "opis": "Potek neaktivne spletne seje v minutah"
+  },
+  {
+    "sekcija": "DIAGNOSTIKA",
+    "kljuc": "DEBUGLEVEL",
+    "privzeto": "0",
+    "tip": "INT",
+    "opis": "Stopnja beleženja (0=osnovno, 1=UI, 2=SQL trace)"
+  }
+]

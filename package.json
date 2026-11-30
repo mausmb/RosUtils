@@ -1,0 +1,36 @@
+{
+  "name": "ros-utils",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RosUtils — Servisni in administratorski AI pomočnik za nastavitve (*INI, MOBINI), kronologijo z več zavihki in Read-Only SQL Interpreter",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --watch-path=src --watch-path=views src/server.js",
+    "test": "node --test tests/*.test.js",
+    "build:portable": "node scripts/build-portable.js"
+  },
+  "dependencies": {
+    "@ros/ai-assistant": "file:../ros-node-shared/packages/ai-assistant",
+    "@ros/core": "file:../ros-node-shared/packages/core",
+    "@ros/skupni": "file:../ros-node-shared/packages/skupni",
+    "@ros/ui-assets": "file:../ros-node-shared/packages/ui-assets",
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.0",
+    "dotenv": "^17.3.1",
+    "ejs": "^3.1.10",
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "iconv-lite": "^0.6.3",
+    "mssql": "^11.0.1",
+    "oracledb": "^6.8.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

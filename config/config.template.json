@@ -1,0 +1,94 @@
+{
+  "appHost": "127.0.0.1",
+  "appPort": 3028,
+  "basePath": "",
+  "idleShutdownMin": 120,
+  "sessionTimeoutMin": 480,
+  "dbType": "ORACLE",
+  "primaryDataDbAlias": "GASTRO",
+  "savedQueriesDbAlias": "GASTRO",
+  "authDbAlias": "GASTRO",
+  "aiAssistantEnabled": true,
+  "geminiApiKey": "",
+  "geminiModel": "gemini-3.8-flash",
+  "geminiAllowedModels": [
+    "gemini-3.8-flash",
+    "gemini-3.8-pro",
+    "gemini-2.5-pro",
+    "gemini-2.5-flash"
+  ],
+  "httpProxyUrl": "",
+  "sqlMaxRowsDefault": 500,
+  "sqlMaxRowsLimit": 5000,
+  "sqlTimeoutMs": 15000,
+  "auth": {
+    "adminSetupPasswordHash": "",
+    "localAdmins": [
+      {
+        "username": "rosadmin",
+        "passwordHash": "",
+        "naziv": "ROS Servis Administrator",
+        "defaultOsebaId": 9999
+      }
+    ]
+  },
+  "oracle": {
+    "clientMode": "64bit",
+    "clientPath32": "C:\\app\\client\\pc\\product\\12.1.0\\client_1\\BIN",
+    "clientPath64": "C:\\oracle\\instantclient_19_24",
+    "tnsAdmin": "C:\\app\\client\\pc\\product\\12.1.0\\client_1\\network\\admin"
+  },
+  "mssql": {
+    "host": "localhost",
+    "port": 1433,
+    "user": "",
+    "password": "",
+    "encrypt": false,
+    "trustServerCertificate": true
+  },
+  "connections": {
+    "GASTRO": {
+      "connectString": "ROS",
+      "host": "localhost",
+      "port": 1433,
+      "database": "GASTRO",
+      "user": "GASTS",
+      "password": "",
+      "poolMin": 1,
+      "poolMax": 8
+    },
+    "DBRECEPC": {
+      "sameAs": "GASTRO",
+      "connectString": "ROS",
+      "host": "localhost",
+      "port": 1433,
+      "database": "RECEPC",
+      "user": "RCPS",
+      "password": "",
+      "poolMin": 1,
+      "poolMax": 5
+    },
+    "DBFAKT": {
+      "sameAs": "GASTRO",
+      "connectString": "ROS",
+      "host": "localhost",
+      "port": 1433,
+      "database": "FAKT",
+      "user": "FAKT",
+      "password": "",
+      "poolMin": 1,
+      "poolMax": 5
+    },
+    "DBGKSK": {
+      "sameAs": "GASTRO",
+      "connectString": "ROS",
+      "host": "localhost",
+      "port": 1433,
+      "database": "GKSK",
+      "user": "GKSK",
+      "password": "",
+      "poolMin": 1,
+      "poolMax": 5
+    }
+  }
+}

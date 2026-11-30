@@ -1,0 +1,8 @@
+node_modules/
+dist-portable/
+install/*.zip
+config/config.json
+config/iniSources.json
+config/sessions/
+.env
+*.log

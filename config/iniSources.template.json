@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "description": "Trajni register nastavitvenih tabel (*INI in MOBINI) po Oracle / MS SQL uporabnikih",
+  "sources": [
+    {
+      "id": "gastro_narocilaini",
+      "naziv": "Naročila — NAROCILAINI",
+      "podrocje": "NAROCILA",
+      "dbAlias": "GASTRO",
+      "schemaOwner": "",
+      "tableName": "NAROCILAINI",
+      "seqName": "SEQ_NAROCILAINI_ID",
+      "adapterType": "KEY_VALUE_INI",
+      "catalogFile": "narocilaCatalog.json",
+      "active": true,
+      "opomba": "Standardna INI tabela za Naročila (SETUP_ID=0 osnovni, SETUP_ID>0 profilni)."
+    },
+    {
+      "id": "fakt_faktureini",
+      "naziv": "Fakture — FAKTUREINI",
+      "podrocje": "FAKTURE",
+      "dbAlias": "DBFAKT",
+      "schemaOwner": "",
+      "tableName": "FAKTUREINI",
+      "seqName": "SEQ_FAKTUREINI_ID",
+      "adapterType": "KEY_VALUE_INI",
+      "catalogFile": "faktureCatalog.json",
+      "active": true,
+      "opomba": "Nastavitvena tabela za Fakturiranje (HIS/GIS prenos, FURS, sklici, e-računi)."
+    },
+    {
+      "id": "rcps_crmini",
+      "naziv": "CRM — CRMINI",
+      "podrocje": "CRM",
+      "dbAlias": "DBRECEPC",
+      "schemaOwner": "",
+      "tableName": "CRMINI",
+      "seqName": "SEQ_CRMINI_ID",
+      "adapterType": "KEY_VALUE_INI",
+      "catalogFile": "",
+      "active": true,
+      "opomba": "Nastavitvena tabela za CRM in program zvestobe."
+    },
+    {
+      "id": "kasa_mobile_setup_mobini",
+      "naziv": "Kasa — Prodajna mesta JSON (MOBILE_SETUP.MOBINI)",
+      "podrocje": "KASA",
+      "dbAlias": "GASTRO",
+      "schemaOwner": "",
+      "tableName": "MOBILE_SETUP",
+      "pkColumn": "MOBILE_SETUP_ID",
+      "labelColumn": "NAZIV",
+      "clobColumns": ["MOBINI"],
+      "adapterType": "JSON_CLOB_MOBINI",
+      "catalogFile": "mobiniCatalog.json",
+      "active": true,
+      "opomba": "JSON v CLOB stolpcu MOBINI. Zapis MOBILE_SETUP_ID=0 predstavlja globalni sloj MOBINI0, ostali zapisi pa prodajna mesta (MOBINI)."
+    },
+    {
+      "id": "kasa_mobile_naprave_mobini",
+      "naziv": "Kasa — Naprave JSON (MOBILE.MOBINI / MOBINI2)",
+      "podrocje": "KASA",
+      "dbAlias": "GASTRO",
+      "schemaOwner": "",
+      "tableName": "MOBILE",
+      "pkColumn": "MOBILE_ID",
+      "labelColumn": "NAZIV",
+      "clobColumns": ["MOBINI", "MOBINI2"],
+      "adapterType": "JSON_CLOB_MOBINI",
+      "catalogFile": "mobiniCatalog.json",
+      "active": true,
+      "opomba": "JSON nastavitve posamezne blagajniške naprave (sloj MOBINI2 — najvišja prioriteta nad MOBILE_SETUP)."
+    },
+    {
+      "id": "kasa_mobile_setup_cols",
+      "naziv": "Kasa — Osnovni stolpci prodajnega mesta (MOBILE_SETUP)",
+      "podrocje": "KASA",
+      "dbAlias": "GASTRO",
+      "schemaOwner": "",
+      "tableName": "MOBILE_SETUP",
+      "pkColumn": "MOBILE_SETUP_ID",
+      "labelColumn": "NAZIV",
+      "excludeColumns": ["MOBINI", "MOBINI2", "CERTBYTES"],
+      "adapterType": "SINGLE_ROW_COLS",
+      "catalogFile": "mobileSetupColsCatalog.json",
+      "active": true,
+      "opomba": "Fizični stolpci tabele MOBILE_SETUP (TOCILNICA_ID, FISKALIZACIJA, F_POS_ID, POPUST99, VNOSPOGRINJKOV, glava/noga računa...)."
+    }
+  ]
+}

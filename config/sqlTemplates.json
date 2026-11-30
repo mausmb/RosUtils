@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "gastro_racglava_id",
+      "kategorija": "Gastro / Kasa",
+      "naziv": "Glava blagajniškega računa po RACUN_ID (RACGLAVA)",
+      "dbAlias": "GASTRO",
+      "opis": "Preveri glavo računa v RACGLAVA za izbrani :racun_id.",
+      "sql": "SELECT\n  RACUN_ID,\n  DATUM,\n  URA,\n  STATUS,\n  ZNESEK,\n  PLACANO,\n  KASIRAL,\n  TOCILNICA_ID,\n  F_STEVILKA_RACUNA,\n  FISKALIZACIJA,\n  STORNO_RACUN_ID,\n  OPOMBA\nFROM RACGLAVA\nWHERE RACUN_ID = :racun_id"
+    },
+    {
+      "id": "narocz_vr_pregled",
+      "kategorija": "Naročila — Zahtevki",
+      "naziv": "Zahtevek: glava in postavke (NAROCZ_GL + NAROCZ_VR)",
+      "dbAlias": "GASTRO",
+      "opis": "Preveri glavo zahtevka in postavke v NAROCZ_VR (NAROCZVR_AI, NIVO4_ID, NAZIV, KOLICINA, STATUS_NAROCILA) za :narocz_id.",
+      "sql": "SELECT\n  GL.NAROCZ_ID,\n  VR.NAROCZVR_AI,\n  VR.NIVO4_ID,\n  VR.NAZIV,\n  VR.KOLICINA,\n  VR.STATUS_NAROCILA,\n  VR.V_OBDELAVI,\n  VR.VEZA_NAROC_ID,\n  GL.STR_MESTO_ID,\n  GL.DATUM,\n  GL.DATUM_DOKDAJ,\n  GL.ZAKLENJENO\nFROM NAROCZ_GL GL\nINNER JOIN NAROCZ_VR VR ON VR.NAROCZ_ID = GL.NAROCZ_ID\nWHERE GL.NAROCZ_ID = :narocz_id\nORDER BY VR.NAROCZVR_AI DESC"
+    },
+    {
+      "id": "narocz_vr_iskanje_artikla",
+      "kategorija": "Naročila — Zahtevki",
+      "naziv": "Iskanje artikla v NAROCZ_VR po nazivu (:iskalni_vzorec)",
+      "dbAlias": "GASTRO",
+      "opis": "Poišče vse vrstice zahtevkov (NAROCZ_VR) za vzorec naziva artikla (npr. %PARADIŽNIK%).",
+      "sql": "SELECT\n  GL.NAROCZ_ID,\n  VR.NAROCZVR_AI,\n  GL.DATUM,\n  GL.DATUM_DOKDAJ,\n  GL.STR_MESTO_ID,\n  GL.OPERATER_ID,\n  VR.NIVO4_ID,\n  VR.NAZIV,\n  VR.KOLICINA,\n  VR.STATUS_NAROCILA,\n  VR.VEZA_NAROC_ID\nFROM NAROCZ_VR VR\nINNER JOIN NAROCZ_GL GL ON GL.NAROCZ_ID = VR.NAROCZ_ID\nWHERE UPPER(VR.NAZIV) LIKE UPPER(:iskalni_vzorec)\nORDER BY GL.NAROCZ_ID DESC, VR.NAROCZVR_AI DESC"
+    },
+    {
+      "id": "naroc_gl_vr_pregled",
+      "kategorija": "Naročila — Dobavitelji",
+      "naziv": "Naročilnica dobavitelju (NAROC_GL + NAROC_VR)",
+      "dbAlias": "GASTRO",
+      "opis": "Pregled glave naročilnice, partnerja, statusa pošiljanja in vrstic v NAROC_VR za :naroc_id.",
+      "sql": "SELECT\n  G.NAROC_ID,\n  G.LETO,\n  G.OZNAKA,\n  G.PARTNER_ID,\n  P.NAZIV AS PARTNER_NAZIV,\n  G.STR_MESTO_ID,\n  G.DATUM,\n  G.DATUM_DOKDAJ,\n  G.STATUS,\n  G.E_STATUS,\n  V.NAROCVR_AI,\n  V.NIVO4_ID,\n  V.NAZIV AS ARTIKEL_NAZIV,\n  V.KOLICINA,\n  V.VHODNA_CENA,\n  V.RABAT_PROCENT,\n  V.STZAHTEVKA\nFROM NAROC_GL G\nLEFT JOIN PARTNER P ON P.PARTNER_ID = G.PARTNER_ID\nLEFT JOIN NAROC_VR V ON V.NAROC_ID = G.NAROC_ID\nWHERE G.NAROC_ID = :naroc_id\nORDER BY V.NAROCVR_AI ASC"
+    },
+    {
+      "id": "naroc_pogodba_ceniki",
+      "kategorija": "Naročila — Ceniki",
+      "naziv": "Pogodbeni ceniki za artikel (NAROC_POGODBA + NAROC_POGODBAVR)",
+      "dbAlias": "GASTRO",
+      "opis": "Preveri pogodbe, cene, datume veljavnosti in povezavo NIVO4_ID za :naziv_vzorec (npr. %PARADIŽNIK%).",
+      "sql": "SELECT\n  PG.POGODBA__AI,\n  PG.LETO,\n  PG.STPOGODBE,\n  PG.PARTNER_ID,\n  P.NAZIV AS DOBAVITELJ,\n  PG.DATUM_OD,\n  PG.DATUM_DO,\n  PV.POZICIJA_ID,\n  PV.NIVO4_ID,\n  PV.BAR_CODE,\n  PV.NAZIV AS ARTIKEL_NAZIV,\n  PV.VHODNA_CENA,\n  PV.POLNJENJE,\n  PV.TRANSPORTPACK\nFROM NAROC_POGODBA PG\nINNER JOIN NAROC_POGODBAVR PV ON PV.POGODBA__AI = PG.POGODBA__AI\nLEFT JOIN PARTNER P ON P.PARTNER_ID = PG.PARTNER_ID\nWHERE UPPER(PV.NAZIV) LIKE UPPER(:naziv_vzorec)\nORDER BY PG.DATUM_DO DESC"
+    },
+    {
+      "id": "kasa_mobile_setup_pregled",
+      "kategorija": "Gastro / Kasa",
+      "naziv": "Pregled prodajnih mest in FURS oznak (MOBILE_SETUP)",
+      "dbAlias": "GASTRO",
+      "opis": "Seznam blagajniških prodajnih mest, točilnic in FURS oznak.",
+      "sql": "SELECT\n  MS.MOBILE_SETUP_ID,\n  MS.NAZIV AS PRODAJNO_MESTO,\n  MS.TOCILNICA_ID,\n  MS.KUHINJA_ID,\n  MS.FISKALIZACIJA,\n  MS.F_POSLOVNI_PROSTOR_ID,\n  MS.F_POS_ID,\n  MS.HIS_OBRAT\nFROM MOBILE_SETUP MS\nORDER BY MS.MOBILE_SETUP_ID ASC"
+    },
+    {
+      "id": "osebje_po_id",
+      "kategorija": "Splošno / Šifranti",
+      "naziv": "Pregled uporabnika v OSEBJE po :oseba_id",
+      "dbAlias": "GASTRO",
+      "opis": "Poišče operaterja v tabeli OSEBJE po OSEBA_ID.",
+      "sql": "SELECT\n  OSEBA_ID,\n  UPORABNISKO_IME,\n  NAZIV,\n  STR_MESTO_ID,\n  EMAIL,\n  V_UPORABI\nFROM OSEBJE\nWHERE OSEBA_ID = :oseba_id"
+    },
+    {
+      "id": "oracle_user_tables_iskanje",
+      "kategorija": "Diagnostika sheme",
+      "naziv": "Seznam tabel v trenutni Oracle shemi (USER_TABLES) po :vzorec_tabele",
+      "dbAlias": "GASTRO",
+      "opis": "Hitro poišče tabele v USER_TABLES (npr. %RAC% ali %NAROC%).",
+      "sql": "SELECT\n  TABLE_NAME,\n  NUM_ROWS,\n  LAST_ANALYZED\nFROM USER_TABLES\nWHERE TABLE_NAME LIKE UPPER(:vzorec_tabele)\nORDER BY TABLE_NAME"
+    }
+  ]
+}

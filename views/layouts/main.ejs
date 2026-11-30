@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' — RosUtils' : 'RosUtils — AI & Diagnostika' %></title>
+
+  <!-- Lokalni offline slogi in skripte (z CDN nadgradnjo, če ima strežnik internet) -->
+  <script src="/public/vendor/tailwindcss.js" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);"></script>
+  <script src="/vendor/ros-pickers.js"></script>
+  <script defer src="/vendor/ros-grid-filter.js"></script>
+  <script defer src="/public/vendor/alpine.min.js" onerror="var s=document.createElement('script');s.defer=true;s.src='https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js';document.head.appendChild(s);"></script>
+
+  <style>
+    [x-cloak] { display: none !important; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body
+  class="bg-slate-100 text-slate-800 antialiased h-screen h-[100dvh] flex flex-col overflow-hidden"
+  x-data="{
+    leftCollapsed: localStorage.getItem('rosutils_left_collapsed') === '1',
+    chatOpen: localStorage.getItem('rosutils_chat_open') !== '0',
+    toggleLeft() {
+      this.leftCollapsed = !this.leftCollapsed;
+      localStorage.setItem('rosutils_left_collapsed', this.leftCollapsed ? '1' : '0');
+    },
+    toggleChat() {
+      this.chatOpen = !this.chatOpen;
+      localStorage.setItem('rosutils_chat_open', this.chatOpen ? '1' : '0');
+    }
+  }"
+>
+  <!-- ZGORNJA VRSTICA -->
+  <header class="bg-slate-900 text-white h-13 py-2 px-3 sm:px-4 flex items-center justify-between gap-2 shadow z-20 shrink-0">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button
+        type="button"
+        @click="toggleLeft()"
+        class="p-1.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white shrink-0"
+        title="Odpri / zloži levi meni"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <a href="/kronologija" class="flex items-center gap-2 font-bold tracking-tight text-sm sm:text-base min-w-0">
+        <span class="bg-indigo-600 text-white px-2 py-0.5 rounded text-xs font-extrabold shrink-0">ROSUTILS</span>
+        <span class="hidden sm:inline truncate">AI Servis & Diagnostika</span>
+      </a>
+
+      <span class="hidden md:inline-block bg-slate-800 border border-slate-700 text-slate-300 text-[11px] px-2 py-0.5 rounded font-mono shrink-0">
+        <%= dbType || 'ORACLE' %>
+      </span>
+
+      <div class="hidden lg:flex items-center gap-1 overflow-x-auto max-w-md">
+        <% (configuredAliases || []).forEach(function(al) { %>
+          <span
+            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border <%= al.ready ? 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-400' %>"
+            title="<%= al.alias %>: <%= al.user || '-' %> @ <%= al.target || '-' %>"
+          >
+            <span class="w-1.5 h-1.5 rounded-full <%= al.ready ? 'bg-emerald-400' : 'bg-amber-400' %>"></span>
+            <%= al.alias %><%= al.user ? '(' + al.user + ')' : '' %>
+          </span>
+        <% }); %>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs shrink-0">
+      <% if (currentUser) { %>
+        <button
+          type="button"
+          @click="toggleChat()"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-semibold transition"
+          :class="chatOpen ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'"
+          title="Prikaži / skrij desni AI Chat Bot predal"
+        >
+          🤖 <span class="hidden sm:inline">AI Pomočnik</span>
+        </button>
+
+        <span class="hidden md:inline text-slate-300 truncate max-w-[160px]" title="ID: <%= currentUser.osebaId %>">
+          👤 <strong><%= currentUser.naziv || currentUser.username %></strong>
+        </span>
+      <% } %>
+
+      <a href="/setup" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Nastavitve DB povezav, uporabnikov in Gemini API">
+        ⚙️ Setup
+      </a>
+
+      <% if (currentUser) { %>
+        <form action="/logout" method="POST" class="inline" onsubmit="try{sessionStorage.removeItem('<%= tabStorageKey %>')}catch(_){}">
+          <button type="submit" class="px-2.5 py-1 rounded bg-rose-600/90 hover:bg-rose-600 text-white font-medium transition">
+            Odjava
+          </button>
+        </form>
+      <% } %>
+    </div>
+  </header>
+
+  <!-- GLAVNO TELO (Levi meni + Osrednji delovni prostor + Desni AI Pomočnik) -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+    <% if (currentUser) { %>
+      <aside
+        x-show="!leftCollapsed"
+        x-cloak
+        class="w-52 bg-slate-900 text-slate-300 border-r border-slate-800 flex flex-col justify-between shrink-0 select-none"
+      >
+        <nav class="p-2.5 space-y-1 text-xs">
+          <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Servisni moduli</div>
+
+          <a
+            href="/kronologija"
+            class="flex items-center gap-2 px-2.5 py-2 rounded-lg font-medium transition <%= currentPath.startsWith('/kronologija') ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' %>"
+          >
+            <span>🕒</span>
+            <span>Kronologija & SQL</span>
+          </a>
+
+          <a
+            href="/nastavitve"
+            class="flex items-center gap-2 px-2.5 py-2 rounded-lg font-medium transition <%= currentPath.startsWith('/nastavitve') ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' %>"
+          >
+            <span>🎛️</span>
+            <span>Nastavitve (*INI / MOBINI)</span>
+          </a>
+
+          <div class="pt-3 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Administracija</div>
+
+          <a
+            href="/setup"
+            class="flex items-center gap-2 px-2.5 py-2 rounded-lg font-medium transition <%= currentPath.startsWith('/setup') ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' %>"
+          >
+            <span>🔌</span>
+            <span>DB Uporabniki & API</span>
+          </a>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800 text-[10px] text-slate-400 space-y-1 font-mono">
+          <div>Primarna: <strong class="text-slate-200"><%= roleAliases?.primaryDataDbAlias || 'GASTRO' %></strong></div>
+          <div>ROSUTIL_SQL: <strong class="text-slate-200"><%= roleAliases?.savedQueriesDbAlias || 'GASTRO' %></strong></div>
+          <div>Prijava: <strong class="text-slate-200"><%= roleAliases?.authDbAlias || 'GASTRO' %></strong></div>
+        </div>
+      </aside>
+    <% } %>
+
+    <!-- OSREDNJI DELOVNI PROSTOR -->
+    <main class="flex-1 min-w-0 overflow-y-auto flex flex-col bg-slate-100">
+      <%- body %>
+    </main>
+
+    <!-- DESNI AI CHAT BOT PREDAL -->
+    <% if (currentUser) { %>
+      <aside
+        id="chatbot-dock"
+        x-show="chatOpen"
+        x-cloak
+        data-ai-enabled="<%= aiAssistantEnabled ? '1' : '0' %>"
+        data-base-path="<%= basePath || '' %>"
+        data-active-module="<%= typeof activeModule !== 'undefined' ? activeModule : '' %>"
+        class="w-80 sm:w-96 bg-white border-l border-slate-200 flex flex-col shrink-0 shadow-lg z-10"
+      >
+        <div class="px-3 py-2 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span>🤖</span>
+            <span>ROS AI Servisni Pomočnik</span>
+          </div>
+          <button
+            type="button"
+            @click="toggleChat()"
+            class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded hover:bg-slate-800"
+            title="Skrij AI predal"
+          >✕</button>
+        </div>
+        <%- include('partials/aiDockBody') %>
+      </aside>
+    <% } %>
+  </div>
+
+  <% if (currentUser) { %>
+    <script src="/ai-assets/ros-ai-widget.js"></script>
+    <script>
+      (function () {
+        // 1. Preverjanje aktivnega zavihka (sessionStorage) — ob zaprtju brskalnika/zavihka zahtevaj prijavo
+        var TAB_KEY = '<%= tabStorageKey %>';
+        try {
+          if (!window.sessionStorage.getItem(TAB_KEY)) {
+            window.sessionStorage.setItem(TAB_KEY, '1');
+          }
+        } catch (_) {}
+
+        // 2. Aktivni uporabniški Keep-Alive ob delu v brskalniku
+        var lastPing = 0;
+        function triggerKeepAlive() {
+          var now = Date.now();
+          if (now - lastPing < 60000) return;
+          lastPing = now;
+          fetch('/session/keepalive', { method: 'POST', credentials: 'same-origin' })
+            .then(function (r) {
+              if (r.status === 401) window.location.href = '/login';
+            })
+            .catch(function () {});
+        }
+        ['click', 'keydown', 'mousemove'].forEach(function (ev) {
+          window.addEventListener(ev, triggerKeepAlive, { passive: true });
+        });
+      })();
+    </script>
+  <% } %>
+</body>
+</html>
