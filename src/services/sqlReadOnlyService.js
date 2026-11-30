@@ -3,11 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 const { localConfig, dbManager, queryRunner, kronologijaService } = require('@ros/core');
-const { CONFIG_DIR } = require('../config/bootConfig');
+const { APP_ROOT, CONFIG_DIR } = require('../config/bootConfig');
 const { normalizeAlias } = require('./multiDbService');
 const { parseFlexibleDateTime } = require('./kronologijaExplorerService');
 
 const TEMPLATES_FILE = path.join(CONFIG_DIR, 'sqlTemplates.json');
+const KNOWLEDGE_FILE = path.join(APP_ROOT, 'data', 'sqlKnowledge.json');
 
 const FORBIDDEN_KEYWORDS = [
   'INSERT',
@@ -604,6 +605,151 @@ function deleteSqlTemplate(id) {
   return next.length !== templates.length;
 }
 
+function loadSqlKnowledge() {
+  if (!fs.existsSync(KNOWLEDGE_FILE)) return [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(KNOWLEDGE_FILE, 'utf8'));
+    return Array.isArray(parsed.domains) ? parsed.domains : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function searchSqlKnowledge(queryText = '') {
+  const domains = loadSqlKnowledge();
+  const q = String(queryText || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+  if (!q) return domains;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return domains.filter((d) => {
+    const hay = [
+      d.id,
+      d.kategorija,
+      ...(d.kljucneBesede || []),
+      ...(d.tabele || []),
+      ...(d.povezave || []),
+      ...(d.pravila || [])
+    ]
+      .join(' ')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+    return tokens.some((tok) => hay.includes(tok));
+  });
+}
+
+/**
+ * Živa introspekcija sheme baze za AI pomočnika:
+ *  - če je podan `tableName`, vrne dejanske stolpce in tipe te tabele (brez ugibanja!);
+ *  - če je podan `tablePattern` (npr. `%RAC%`), vrne seznam ujemajočih tabel v shemi.
+ */
+async function inspectTableSchema({ tableName = '', tablePattern = '', dbAlias = 'GASTRO' } = {}) {
+  const alias = normalizeAlias(dbAlias, 'GASTRO');
+  const knowledge = searchSqlKnowledge(tableName || tablePattern);
+
+  if (!dbManager.isDbReady()) {
+    return {
+      ok: true,
+      dbConnected: false,
+      dbAlias: alias,
+      tables: [],
+      columns: [],
+      knowledge,
+      note: 'Baza ni povezana — vrnjena je samo lokalna baza znanja sqlKnowledge.json.'
+    };
+  }
+
+  const dialect = dbManager.getActiveDialect(alias);
+  const cleanTbl = String(tableName || '').trim().toUpperCase().replace(/[^A-Z0-9_$#]/g, '');
+  const cleanPat = String(tablePattern || '').trim().toUpperCase();
+
+  let columns = [];
+  let tables = [];
+
+  if (cleanTbl) {
+    if (dialect.isOracle) {
+      columns = await queryRunner.query(
+        `SELECT COLUMN_NAME, DATA_TYPE, DATA_LENGTH, NULLABLE
+         FROM USER_TAB_COLUMNS
+         WHERE TABLE_NAME = :tbl
+         ORDER BY COLUMN_ID`,
+        { tbl: cleanTbl },
+        { db: alias, skipAudit: true }
+      );
+      if (columns.length === 0) {
+        // Fallback za sinonime / poglede iz drugih shem (npr. OSEBJE, PARTNER)
+        const synRows = await queryRunner.query(
+          `SELECT TABLE_OWNER, TABLE_NAME FROM ALL_SYNONYMS WHERE SYNONYM_NAME = :tbl AND ROWNUM = 1`,
+          { tbl: cleanTbl },
+          { db: alias, skipAudit: true }
+        ).catch(() => []);
+        if (synRows.length > 0) {
+          columns = await queryRunner.query(
+            `SELECT COLUMN_NAME, DATA_TYPE, DATA_LENGTH, NULLABLE
+             FROM ALL_TAB_COLUMNS
+             WHERE OWNER = :own AND TABLE_NAME = :tbl
+             ORDER BY COLUMN_ID`,
+            { own: synRows[0].TABLE_OWNER, tbl: synRows[0].TABLE_NAME },
+            { db: alias, skipAudit: true }
+          );
+        }
+      }
+    } else {
+      columns = await queryRunner.query(
+        `SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH AS DATA_LENGTH, IS_NULLABLE AS NULLABLE
+         FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE UPPER(TABLE_NAME) = :tbl
+         ORDER BY ORDINAL_POSITION`,
+        { tbl: cleanTbl },
+        { db: alias, skipAudit: true }
+      );
+    }
+  }
+
+  if (cleanPat) {
+    const likePat = cleanPat.includes('%') ? cleanPat : `%${cleanPat}%`;
+    if (dialect.isOracle) {
+      tables = await queryRunner.query(
+        `SELECT * FROM (
+           SELECT TABLE_NAME, NUM_ROWS
+           FROM USER_TABLES
+           WHERE TABLE_NAME LIKE :pat
+           ORDER BY TABLE_NAME
+         ) WHERE ROWNUM <= 50`,
+        { pat: likePat },
+        { db: alias, skipAudit: true }
+      );
+    } else {
+      tables = await queryRunner.query(
+        `SELECT TOP (50) TABLE_NAME
+         FROM INFORMATION_SCHEMA.TABLES
+         WHERE TABLE_TYPE = 'BASE TABLE' AND UPPER(TABLE_NAME) LIKE :pat
+         ORDER BY TABLE_NAME`,
+        { pat: likePat },
+        { db: alias, skipAudit: true }
+      );
+    }
+  }
+
+  return {
+    ok: true,
+    dbConnected: true,
+    dbAlias: alias,
+    tableName: cleanTbl || null,
+    columns: columns.map((c) => ({
+      name: c.COLUMN_NAME,
+      type: c.DATA_TYPE,
+      length: c.DATA_LENGTH,
+      nullable: c.NULLABLE
+    })),
+    tables: tables.map((t) => ({ tableName: t.TABLE_NAME, numRows: t.NUM_ROWS ?? null })),
+    knowledge
+  };
+}
+
 module.exports = {
   SUPPORTED_PARAM_TYPES,
   extractSqlParameters,
@@ -615,5 +761,8 @@ module.exports = {
   executeReadOnlySelect,
   loadSqlTemplates,
   upsertSqlTemplate,
-  deleteSqlTemplate
+  deleteSqlTemplate,
+  loadSqlKnowledge,
+  searchSqlKnowledge,
+  inspectTableSchema
 };

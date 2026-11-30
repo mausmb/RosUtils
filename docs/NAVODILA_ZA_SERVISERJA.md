@@ -25,7 +25,9 @@ V zgornji vrstici kliknite **⚙️ Setup** (`/setup`):
   * *Primarna podatkovna baza* — privzeto `GASTRO`.
   * *Baza za `ROSUTIL_SQL` (shranjene poizvedbe)* — v 1. fazi privzeto `GASTRO`, kadarkoli preklopno na `DBRECEPC`.
   * *Baza za prijavo `OSEBJE`* — privzeto `GASTRO`, nastavljivo na `DBRECEPC`.
-* **Oracle Client:** Privzeto `64-bit Instant Client` (v prenosnem paketu se samodejno zazna `runtime\instantclient_19_24` za Oracle 11g; za Oracle 12c/19c+ deluje tudi `Thin` način). Polje `TNS_ADMIN` kaže na mapo s `tnsnames.ora`.
+* **Oracle Client:** Privzeto `64-bit Instant Client` (v prenosnem paketu se samodejno zazna `runtime\instantclient_19_24` za Oracle 11g; za Oracle 12c/19c+ deluje tudi `Thin` način).
+  * **S `tnsnames.ora`:** Polje `TNS_ADMIN` kaže na mapo s `tnsnames.ora`, na kartici uporabite TNS alias (npr. `ROS`).
+  * **Brez `tnsnames.ora` (čisti oddaljeni PC):** V polja **Direktni priklop brez `tnsnames.ora`** vpišite **`Oracle Server IP / DNS`**, **`Port` (`1521`)**, **`Service / SID`** in izberite **`SERVICE`** ali **`SID`** (ali pa neposredno na kartici v polje `Oracle TNS ali IP:1521/SERVICE` vpišite npr. `192.168.1.10:1521/ORCL`).
 * **Privzeti MS SQL Server:** Vnesite skupni `Host/Instance`, `Port`, `MS SQL User` (npr. `sa`) in `MS SQL Geslo` — veljajo za vse MS SQL povezave, če na posamezni kartici niso prepisani.
 * **Google Gemini API:**
   * Vnesite `GEMINI_API_KEY` (shrani se šifrirano z `AES-256-GCM` v `config.json` in nikoli ne zapusti strežnika).
@@ -108,5 +110,24 @@ Odprite nov zavihek **➕ SQL Interpreter (`SELECT`)** ali izberite predlogo v *
 
 ---
 
-## 5. Preklop Gemini modela v AI klepetu
+## 5. Širjenje interne baze SQL znanja (za AI pomočnika in SQL Interpreter)
+
+Serviserji lahko nabor znanja in preverjenih `SELECT` poizvedb širijo sproti brez programiranja na tri načine:
+
+### 5.1 Dodajanje in urejanje SQL predlog neposredno v vmesniku (`config/sqlTemplates.json`)
+* Ko v SQL Interpreterju sestavite uporaben `SELECT` stavek (po želji s parametri `:racun_id`, `:narocz_id`, `:datum_od` ...), kliknite gumb **`📚 + Kot predloga`** (ali odprite **`📚 SQL Predloge` → `➕ Nova predloga`**).
+* Vnesite **Kategorijo**, **Naziv** in čim bolj jasen **Opis s ključnimi besedami** (npr. *"storno računa, blagajna, FURS, natakar"*).
+* Predloga se takoj shrani v `config/sqlTemplates.json` — od tega trenutka jo vidita **SQL Interpreter** in **AI pomočnik** (ki jo ob sorodnem vprašanju sam poišče in odpre).
+* Zastarele predloge lahko izbrišete z gumbom **`🗑️ Briši`** v oknu `📚 SQL Predloge`.
+
+### 5.2 Živo branje stolpcev baze (`opisi_tabelo_v_bazi`) in ROS slovar (`data/sqlKnowledge.json`)
+* Kadar od AI pomočnika zahtevate nov `SELECT`, za katerega predloge še ni, AI samodejno pokliče bralno orodje **`opisi_tabelo_v_bazi`**, ki v bazi sproti preveri točna imena tabel (`USER_TABLES`) in stolpcev (`USER_TAB_COLUMNS` / `ALL_SYNONYMS` na Oracle, `INFORMATION_SCHEMA` na MS SQL) — zato si ne izmišljuje neobstoječih stolpcev.
+* V datoteki **`data/sqlKnowledge.json`** lahko servisna ekipa dodatno zapisuje poslovna pravila, `JOIN` povezave in pomene šifer/statusov po področjih (npr. `STATUS_NAROCILA`, `RACGLAVA`, `FAKTGL`). AI si ob vsakem vprašanju prebere le relevanten sklop iz te datoteke.
+
+### 5.3 Deljenje znanja med serviserji (GitHub)
+* Po dodajanju novih SQL predlog v `config/sqlTemplates.json` ali pravil v `data/sqlKnowledge.json` poženite **`git_commit.bat`**; ostali serviserji pa s **`git_pull.bat`** (oz. novim `install\RosUtils-Portable.zip`) takoj prejmejo vse posodobitve.
+
+---
+
+## 6. Preklop Gemini modela v AI klepetu
 V glavi desnega AI predala lahko kadarkoli med delom preklopite model (npr. iz hitrega `gemini-3.8-flash` na zmogljivejši `gemini-3.8-pro` ali novejši model). Gumb **↻** poleg izbirnika osveži seznam vseh modelov, ki so na voljo na vašem `GEMINI_API_KEY`.

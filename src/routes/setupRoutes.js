@@ -86,7 +86,11 @@ router.post('/save-general', async (req, res) => {
         clientMode: body.oracleClientMode || existing.oracle?.clientMode || '64bit',
         clientPath64: String(body.oracleClientPath64 || existing.oracle?.clientPath64 || '').trim(),
         clientPath32: String(body.oracleClientPath32 || existing.oracle?.clientPath32 || '').trim(),
-        tnsAdmin: String(body.oracleTnsAdmin || existing.oracle?.tnsAdmin || '').trim()
+        tnsAdmin: String(body.oracleTnsAdmin || existing.oracle?.tnsAdmin || '').trim(),
+        host: String(body.oracleHost ?? existing.oracle?.host ?? '').trim(),
+        port: Number(body.oraclePort || existing.oracle?.port || 1521),
+        serviceName: String(body.oracleServiceName ?? existing.oracle?.serviceName ?? '').trim(),
+        connectBy: String(body.oracleConnectBy || existing.oracle?.connectBy || 'SERVICE_NAME').toUpperCase() === 'SID' ? 'SID' : 'SERVICE_NAME'
       },
       mssql: nextMssql
     };

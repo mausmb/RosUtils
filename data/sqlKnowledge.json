@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "description": "Interna ROS baza znanja o tabelah, JOIN povezavah in pomenih statusov za AI pomočnika in SQL Interpreter.",
+  "domains": [
+    {
+      "id": "narocila_zahtevki",
+      "kategorija": "Naročila — Zahtevki",
+      "kljucneBesede": ["narocz", "narocz_gl", "narocz_vr", "zahtevek", "zahtevki", "status_narocila", "v_obdelavi", "zaklenjeno"],
+      "tabele": ["NAROCZ_GL", "NAROCZ_VR"],
+      "povezave": [
+        "NAROCZ_GL.NAROCZ_ID = NAROCZ_VR.NAROCZ_ID",
+        "NAROCZ_VR.VEZA_NAROC_ID = NAROC_GL.NAROC_ID (povezava na ustvarjeno naročilnico)",
+        "NAROCZ_GL.STR_MESTO_ID = STR_MESTO.STR_MESTO_ID",
+        "NAROCZ_GL.OPERATER_ID = OSEBJE.OSEBA_ID"
+      ],
+      "pravila": [
+        "V NAROCZ_VR je primarni ključ vrstice NAROCZVR_AI (ne POZICIJA), ime artikla je NAZIV (ne NAZIV_ARTIKLA).",
+        "Datum roka dobave je DATUM_DOKDAJ (ne ROK_DOBAVE).",
+        "Če je v NAROCILAINI Nivo4aAktiven=1, pomeni NIVO4_ID v NAROCZ_VR dejansko NIVO4A.NIVO4A_ID.",
+        "V_OBDELAVI=2 pomeni zaklenjeno v predogledu obdelave; STATUS_NAROCILA='5' pomeni zaključeno/obdelano."
+      ]
+    },
+    {
+      "id": "narocila_dobavitelji",
+      "kategorija": "Naročila — Naročilnice dobaviteljem",
+      "kljucneBesede": ["naroc", "naroc_gl", "naroc_vr", "narocilnica", "dobavitelj", "e_status", "bizbox", "email"],
+      "tabele": ["NAROC_GL", "NAROC_VR", "PARTNER"],
+      "povezave": [
+        "NAROC_GL.NAROC_ID = NAROC_VR.NAROC_ID",
+        "NAROC_GL.PARTNER_ID = PARTNER.PARTNER_ID",
+        "NAROC_VR.STZAHTEVKA = NAROCZ_GL.NAROCZ_ID"
+      ],
+      "pravila": [
+        "Tabela naročilnic se imenuje NAROC_GL in NAROC_VR (NE NAROCN_GL / NAROCN_VR!).",
+        "V NAROC_VR je nabavna cena stolpec VHODNA_CENA, vrstični ključ pa NAROCVR_AI.",
+        "Status pošiljanja e-naročila in BizBox je v NAROC_GL.E_STATUS, E_POSLANO, E_POTRDITEV, EMAIL."
+      ]
+    },
+    {
+      "id": "narocila_pogodbe_ceniki",
+      "kategorija": "Naročila — Pogodbe in ceniki",
+      "kljucneBesede": ["pogodba", "cenik", "ceniki", "naroc_pogodba", "naroc_pogodbavr", "transportpack", "polnjenje", "dan1"],
+      "tabele": ["NAROC_POGODBA", "NAROC_POGODBAVR", "PARTNER"],
+      "povezave": [
+        "NAROC_POGODBA.POGODBA__AI = NAROC_POGODBAVR.POGODBA__AI (dvojni podčrtaj __AI!)",
+        "NAROC_POGODBA.PARTNER_ID = PARTNER.PARTNER_ID"
+      ],
+      "pravila": [
+        "Veljavnost pogodbe je DATUM_OD .. DATUM_DO (ne VELJA_OD / VELJA_DO).",
+        "Dnevi dobave so DAN1..DAN7 v NAROC_POGODBA (ali v NAROC_POGODBA_FIRME po firmi).",
+        "Cena artikla na pogodbi je PV.VHODNA_CENA, šifra dobavitelja pa PV.BAR_CODE."
+      ]
+    },
+    {
+      "id": "kasa_racuni_mobile",
+      "kategorija": "Gastro / Kasa — Računi in prodajna mesta",
+      "kljucneBesede": ["kasa", "racun", "racglava", "storno", "furs", "fiskalizacija", "mobile_setup", "mobile", "mobini", "tocilnica"],
+      "tabele": ["RACGLAVA", "MOBILE_SETUP", "MOBILE"],
+      "povezave": [
+        "RACGLAVA.TOCILNICA_ID = STR_MESTO.STR_MESTO_ID",
+        "RACGLAVA.KASIRAL = OSEBJE.OSEBA_ID",
+        "RACGLAVA.STORNO_RACUN_ID = RACGLAVA.RACUN_ID (stornirani račun)",
+        "MOBILE.MOBILE_SETUP_ID = MOBILE_SETUP.MOBILE_SETUP_ID"
+      ],
+      "pravila": [
+        "Glava blagajniškega računa je v RACGLAVA (RACUN_ID, DATUM, URA, ZNESEK, PLACANO, F_STEVILKA_RACUNA, FISKALIZACIJA, STORNO_RACUN_ID).",
+        "Nastavitve Kase se plastijo: MOBILE_SETUP (ID=0 -> MOBINI0) -> MOBILE_SETUP (prodajno mesto -> MOBINI) -> MOBILE (naprava -> MOBINI / MOBINI2)."
+      ]
+    },
+    {
+      "id": "kronologija_revizija",
+      "kategorija": "Kronologija in revizijska sled",
+      "kljucneBesede": ["kronologija", "naroc_kronologija", "dnevnik", "log", "opis_operacije", "projekt_id", "obrat_id"],
+      "tabele": ["KRONOLOGIJA", "NAROC_KRONOLOGIJA", "OSEBJE"],
+      "povezave": [
+        "KRONOLOGIJA.OSEBA_ID = OSEBJE.OSEBA_ID",
+        "NAROC_KRONOLOGIJA.OSEBA_ID = OSEBJE.OSEBA_ID"
+      ],
+      "pravila": [
+        "Za Gastro, Kaso, Fakture, HIS in CRM uporabi KRONOLOGIJA; za Naročila uporabi NAROC_KRONOLOGIJA.",
+        "Stolpci: KRONOLOG_AI, DATUM_URA, PROJEKT_ID, OBRAT_ID, OSEBA_ID, OPIS_OPERACIJE."
+      ]
+    },
+    {
+      "id": "sifranti_skupni",
+      "kategorija": "Skupni šifranti (OSEBJE, PARTNER, NIVO4, STR_MESTO)",
+      "kljucneBesede": ["osebje", "partner", "nivo4", "nivo4a", "str_mesto", "strm", "artikel", "kupec", "dobavitelj"],
+      "tabele": ["OSEBJE", "PARTNER", "NIVO4", "NIVO4A", "STR_MESTO"],
+      "povezave": [
+        "OSEBJE.OSEBA_ID",
+        "PARTNER.PARTNER_ID",
+        "NIVO4.NIVO4_ID",
+        "STR_MESTO.STR_MESTO_ID"
+      ],
+      "pravila": [
+        "V bazah GASTS sta OSEBJE in PARTNER pogosto sinonima ali pogleda iz druge sheme — če ju ni v USER_TAB_COLUMNS, uporabite ALL_TAB_COLUMNS."
+      ]
+    }
+  ]
+}

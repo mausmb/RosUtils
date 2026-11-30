@@ -53,8 +53,10 @@ Prenosni paket je popolnoma samostojen (*Zero-Install*) in že vsebuje vse potre
 ### Korak 4: Prva prijava in konfiguracija baz (`/setup`)
 1. Ob prvem zagonu kliknite **⚙️ Setup** (ali se prijavite z začetnim računom **`admin` / `admin`** in nato odprite `/setup`).
 2. **Oracle povezava:**
-   * `RosUtils` samodejno uporabi priloženi 64-bitni `runtime\instantclient_19_24` (deluje na Oracle 11g, 12c, 19c+) in obstoječi `tnsnames.ora` iz `TNS_ADMIN` (npr. `C:\app\client\pc\product\12.1.0\client_1\network\admin`).
-   * Na kartici `GASTRO` vnesite `TNS` (npr. `ROS`), `Oracle User` (npr. `GASTS`) in `Oracle Geslo`, kliknite **🧪 Testiraj** ter **💾 Shrani**.
+   * `RosUtils` samodejno uporabi priloženi 64-bitni `runtime\instantclient_19_24` (deluje na Oracle 11g, 12c, 19c+).
+   * **Če na računalniku NI nameščenega `tnsnames.ora`:** V 1. sklopu pod **Oracle Client nastavitve → Direktni priklop brez `tnsnames.ora`** vnesite **`Oracle Server IP / DNS`**, **`Port` (`1521`)**, **`Service / SID`** (npr. `ORCL` ali `ROS`) ter izberite `SERVICE` ali `SID` in kliknite **Shrani splošne nastavitve** — ali pa neposredno v polje `Oracle TNS ali IP:1521/SERVICE` na kartici vpišite `192.168.x.y:1521/ORCL`.
+   * **Če `tnsnames.ora` že obstaja:** V polju `TNS_ADMIN` preverite pot do mape (npr. `C:\app\client\pc\product\12.1.0\client_1\network\admin`) in uporabite TNS alias (npr. `ROS`).
+   * Na kartici `GASTRO` vnesite `Oracle User` (npr. `GASTS`) in `Oracle Geslo`, kliknite **🧪 Testiraj** ter **💾 Shrani**.
 3. **MS SQL povezava:**
    * V 1. razdelku izberite `MSSQL` (ali na posamezni kartici izberite tip `MSSQL`), vnesite `MS SQL Host`, `Port`, `MS SQL User`, `MS SQL Geslo` in `Database`, kliknite **🧪 Testiraj** ter **💾 Shrani**.
 4. **Varnost na strežniku naročnika:**

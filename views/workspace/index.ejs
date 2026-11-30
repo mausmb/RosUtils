@@ -292,6 +292,14 @@
               >
                 💾 Shrani v `ROSUTIL_SQL`
               </button>
+              <button
+                type="button"
+                @click="openSaveTemplateDialog(activeTab.sql, activeTab.dbAlias)"
+                class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition"
+                title="Shrani ta SELECT kot ponovno uporabno predlogo v config/sqlTemplates.json (vidno tudi AI pomočniku)"
+              >
+                📚 + Kot predloga
+              </button>
             </div>
           </div>
 
@@ -458,12 +466,21 @@
   <!-- MODAL: KNJIŽNICA SQL PREDLOG (SQL TEMPLATES) -->
   <div x-show="showTemplatesModal" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[85vh] flex flex-col" @click.away="showTemplatesModal = false">
-      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-slate-800">📚 Naša knjižnica SQL SELECT predlog (`config/sqlTemplates.json`)</h2>
-          <p class="text-[11px] text-slate-500">Izberite predlogo (npr. `NAROCZ_VR`), po potrebi jo uredite v SQL Interpreterju in poženite.</p>
+          <p class="text-[11px] text-slate-500">Predloge so takoj na voljo tako v SQL Interpreterju kot AI pomočniku.</p>
         </div>
-        <button type="button" @click="showTemplatesModal = false" class="text-slate-400 hover:text-slate-700">✕</button>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            @click="showTemplatesModal = false; openSaveTemplateDialog('', activeTab?.dbAlias || 'GASTRO')"
+            class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+          >
+            ➕ Nova predloga
+          </button>
+          <button type="button" @click="showTemplatesModal = false" class="text-slate-400 hover:text-slate-700">✕</button>
+        </div>
       </div>
       <div class="p-4 overflow-y-auto space-y-2.5 flex-1 text-xs">
         <template x-for="tpl in templates" :key="tpl.id">
@@ -476,15 +493,60 @@
               <div class="text-[11px] text-slate-500" x-text="tpl.opis"></div>
               <pre class="text-[10px] bg-slate-900 text-emerald-300 p-2 rounded overflow-x-auto max-h-28" x-text="tpl.sql"></pre>
             </div>
-            <button
-              type="button"
-              @click="openTemplateInNewSqlTab(tpl)"
-              class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded shrink-0"
-            >
-              Odpri v SQL tabu
-            </button>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button
+                type="button"
+                @click="openTemplateInNewSqlTab(tpl)"
+                class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded"
+              >
+                Odpri v SQL tabu
+              </button>
+              <button
+                type="button"
+                @click="removeSqlTemplate(tpl.id)"
+                class="px-3 py-1 border border-rose-200 text-rose-600 hover:bg-rose-50 rounded text-[11px]"
+              >
+                🗑️ Briši
+              </button>
+            </div>
           </div>
         </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SHRANI NOVO SQL PREDLOGO V config/sqlTemplates.json -->
+  <div x-show="templateDialog.open" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-lg w-full p-5 space-y-3 text-xs" @click.away="templateDialog.open = false">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <h2 class="text-sm font-bold text-slate-800">📚 Shrani kot SQL predlogo (`config/sqlTemplates.json`)</h2>
+        <button type="button" @click="templateDialog.open = false">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Kategorija</label>
+          <input type="text" x-model="templateDialog.kategorija" placeholder="npr. Gastro / Kasa" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Priporočena baza</label>
+          <input type="text" x-model="templateDialog.dbAlias" placeholder="GASTRO" class="w-full border border-slate-300 rounded px-2.5 py-1.5 font-mono" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Naziv predloge</label>
+        <input type="text" x-model="templateDialog.naziv" placeholder="npr. Stornirani računi za obdobje (:datum_od .. :datum_do)" class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Opis in ključne besede (pomembno za AI pomočnika!)</label>
+        <input type="text" x-model="templateDialog.opis" placeholder="npr. storno računa, blagajna, FURS, natakar..." class="w-full border border-slate-300 rounded px-2.5 py-1.5" />
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">SELECT stavek (lahko vsebuje `:param`)</label>
+        <textarea x-model="templateDialog.sql" rows="5" class="w-full font-mono bg-slate-900 text-emerald-300 border border-slate-700 rounded p-2 text-[11px]"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" @click="templateDialog.open = false" class="px-3 py-1.5 border border-slate-300 rounded-lg">Prekliči</button>
+        <button type="button" @click="submitSaveTemplate()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg">💾 Shrani predlogo</button>
       </div>
     </div>
   </div>
@@ -615,6 +677,7 @@
       showSavedListModal: false,
       showTemplatesModal: false,
       saveDialog: { open: false, tip: 'SQL_SELECT', naziv: '', opis: '', sqlText: '', dbAlias: 'GASTRO', javno: true },
+      templateDialog: { open: false, kategorija: 'Po meri', naziv: '', opis: '', dbAlias: 'GASTRO', sql: '' },
       osebaModal: { open: false, q: '', items: [] },
       sqlParamModal: { open: false, items: [] },
 
@@ -1010,6 +1073,44 @@
       openTemplateInNewSqlTab(tpl) {
         this.showTemplatesModal = false;
         this.addSqlTab('SQL: ' + tpl.naziv.slice(0, 22), tpl.sql, tpl.dbAlias || 'GASTRO');
+      },
+
+      openSaveTemplateDialog(sql, dbAlias) {
+        this.templateDialog = {
+          open: true,
+          kategorija: 'Po meri',
+          naziv: '',
+          opis: '',
+          dbAlias: dbAlias || 'GASTRO',
+          sql: sql || ''
+        };
+      },
+
+      async submitSaveTemplate() {
+        try {
+          const r = await fetch('/api/templates/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(this.templateDialog)
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || 'Shranjevanje predloge ni uspelo.');
+          this.templates = d.templates || this.templates;
+          this.templateDialog.open = false;
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+
+      async removeSqlTemplate(id) {
+        if (!confirm('Odstranim SQL predlogo iz knjižnice?')) return;
+        const r = await fetch('/api/templates/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        const d = await r.json();
+        if (d.ok && Array.isArray(d.templates)) this.templates = d.templates;
       },
 
       openGeneratedInSqlTab() {

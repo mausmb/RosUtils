@@ -12,7 +12,8 @@ const { listSavedQueries, saveQuery } = require('./savedQueriesService');
 const {
   validateSelectOnlySql,
   executeReadOnlySelect,
-  loadSqlTemplates
+  loadSqlTemplates,
+  inspectTableSchema
 } = require('./sqlReadOnlyService');
 
 function buildRosUtilsSystemPrompt() {
@@ -42,7 +43,8 @@ function buildRosUtilsSystemPrompt() {
     '- Če ima uporabnik na zaslonu izbran konkreten vir nastavitev (`selectedSourceId` != `ALL`) in profil (`SETUP_ID` / `MOBILE_SETUP_ID` / `MOBILE_ID`), išči IZKLJUČNO v tem izbranem viru in profilu (ne nastavljaj `sourceId: "ALL"`, razen če uporabnik izrecno reče "po vseh virih" / "po vseh INI").',
     '- Ko uporabnik reče "v gastru iščem...", izberi `tableName: "KRONOLOGIJA"` in `dbAlias: "GASTRO"`. Ko omeni "v naročilih" ali `NAROC_KRONOLOGIJA`, izberi `tableName: "NAROC_KRONOLOGIJA"` in `dbAlias: "GASTRO"`.',
     '- Datume in ure iz uporabnikovega besedila (npr. `25.11.2026 - 26.12.2026` ali `25.11.2026 10:00 - 25.12.2026 10:20`) posreduj v `datumOd` in `datumDo` natančno z uro, če jo je uporabnik navedel.',
-    '- V SQL Interpreterju so dovoljeni IZKLJUČNO stavki `SELECT` (nikoli `DELETE`, `UPDATE`, `INSERT`, `DROP`).'
+    '- V SQL Interpreterju so dovoljeni IZKLJUČNO stavki `SELECT` (nikoli `DELETE`, `UPDATE`, `INSERT`, `DROP`).',
+    '- Preden napišeš nov SQL SELECT po tabeli, katere stolpcev nimaš v predlogi, OBVEZNO najprej pokliči orodje `opisi_tabelo_v_bazi`, da iz prave baze in ROS slovarja znanja prebereš točna imena tabel, stolpcev in JOIN povezav (nikoli si ne izmišljuj stolpcev!).'
   ].join('\n');
 }
 
@@ -455,6 +457,45 @@ function createRosUtilsTools() {
             }
           };
         }
+      }
+    },
+
+    {
+      name: 'opisi_tabelo_v_bazi',
+      label: 'Branje stolpcev tabele in ROS SQL znanja',
+      mode: 'read',
+      description:
+        'Prebere dejanska imena stolpcev in podatkovne tipe izbrane tabele neposredno iz baze (USER_TAB_COLUMNS / INFORMATION_SCHEMA), poišče tabele po vzorcu (npr. "%RAC%") ter vrne poslovna JOIN pravila iz interne baze znanja sqlKnowledge.json. Vedno pokliči pred sestavljanjem novega SELECT stavka!',
+      parameters: {
+        type: 'OBJECT',
+        properties: {
+          tabela: {
+            type: 'STRING',
+            description: 'Točno ime tabele za branje stolpcev (npr. "RACGLAVA", "NAROCZ_VR", "NAROC_GL").'
+          },
+          vzorecTabel: {
+            type: 'STRING',
+            description: 'Opcijski vzorec za iskanje imen tabel v shemi (npr. "%RAC%", "%NAROC%", "%FAKT%").'
+          },
+          dbAlias: {
+            type: 'STRING',
+            description: 'Ciljni DB uporabnik (privzeto "GASTRO").'
+          }
+        }
+      },
+      async execute(args = {}, context = {}) {
+        const sc = context?.screenContext || {};
+        const res = await inspectTableSchema({
+          tableName: args.tabela || '',
+          tablePattern: args.vzorecTabel || '',
+          dbAlias: args.dbAlias || sc.dbAlias || 'GASTRO'
+        });
+        return {
+          summary: res.tableName
+            ? `Tabela ${res.tableName} (${res.dbAlias}): ${res.columns.length} stolpcev, ${res.knowledge.length} pravil znanja.`
+            : `Najdenih ${res.tables.length} tabel in ${res.knowledge.length} sklopov znanja.`,
+          ...res
+        };
       }
     },
 
