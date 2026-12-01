@@ -40,6 +40,7 @@ function initRosUtilsConfig() {
     kronologijaSeq: 'KRONOLOG_AI',
     defaultProjektId: 99,
     defaultObratId: 1,
+    enforcePasswordPolicy: false,
     allowedSequences: [
       'KRONOLOG_AI',
       'NAROC_KRONOLOG_AI',

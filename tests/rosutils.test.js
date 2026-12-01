@@ -8,7 +8,7 @@ const path = require('path');
 const http = require('http');
 const bcrypt = require('bcryptjs');
 
-const { dbManager, localConfig } = require('@ros/core');
+const { dbManager, localConfig, authService } = require('@ros/core');
 const { initRosUtilsConfig } = require('../src/config/bootConfig');
 const {
   extractSqlParameters,
@@ -468,4 +468,31 @@ test('5. Integracijski test: Mock Oracle baza + Kronologija primeri + MOBINI zap
     dbManager.setMockAdapter(null);
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('6. Legacy XOR prijava (Btrieve + Zrinski, CP1250 in HEX FNovaPrijava) ter fallback iz OSEBJE.GESLO', async () => {
+  // Preverba Delphi TdmBazeRos.KodiranoGeslo ('Zrinski') + GesloToHex / HexToGeslo
+  const zrinskiRaw = authService.encodeLegacyZrinski('test123', true, false);
+  const zrinskiHex = authService.encodeLegacyZrinski('test123', true, true);
+  assert.equal(authService.gesloToHex(zrinskiRaw), zrinskiHex);
+  assert.equal(authService.hexToGeslo(zrinskiHex), zrinskiRaw);
+
+  const btrieveRaw = authService.encodeLegacyBtrieve('gesločšž', true);
+  const btrieveHex = authService.encodeLegacyXor('gesločšž', { key: 'Btrieve', caseInsensitive: true, toHex: true });
+
+  assert.equal(authService.verifyLegacyXorPassword('test123', zrinskiRaw), true);
+  assert.equal(authService.verifyLegacyXorPassword('TEST123', zrinskiHex), true);
+  assert.equal(authService.verifyLegacyXorPassword('gesločšž', btrieveRaw), true);
+  assert.equal(authService.verifyLegacyXorPassword('GESLOČŠŽ', btrieveHex), true);
+  assert.equal(authService.verifyLegacyXorPassword('narobe', zrinskiHex), false);
+
+  // Fallback na OSEBJE.GESLO tudi ko je useBcrypt=true in BGESLO prazno
+  assert.equal(
+    await authService.verifyOsebjePassword('JOZE', 'test123', { BGESLO: '', GESLO: zrinskiHex }, true),
+    true
+  );
+  assert.equal(
+    await authService.verifyOsebjePassword('JOZE', 'gesločšž', { BGESLO: null, GESLO: btrieveRaw }, true),
+    true
+  );
 });
