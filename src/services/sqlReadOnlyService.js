@@ -8,6 +8,7 @@ const { normalizeAlias } = require('./multiDbService');
 const { parseFlexibleDateTime } = require('./kronologijaExplorerService');
 
 const TEMPLATES_FILE = path.join(CONFIG_DIR, 'sqlTemplates.json');
+const CUSTOM_TEMPLATES_FILE = path.join(CONFIG_DIR, 'sqlTemplates.custom.json');
 const KNOWLEDGE_FILE = path.join(APP_ROOT, 'data', 'sqlKnowledge.json');
 
 const FORBIDDEN_KEYWORDS = [
@@ -561,18 +562,41 @@ async function executeReadOnlySelect({
   };
 }
 
-function loadSqlTemplates() {
-  if (!fs.existsSync(TEMPLATES_FILE)) return [];
+function readTemplatesFile(filePath, origin) {
+  if (!fs.existsSync(filePath)) return [];
   try {
-    const parsed = JSON.parse(fs.readFileSync(TEMPLATES_FILE, 'utf8'));
-    return Array.isArray(parsed.templates) ? parsed.templates : [];
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.templates) ? parsed.templates : []);
+    return list
+      .filter((t) => t && t.id && t.sql)
+      .map((t) => ({ ...t, origin }));
   } catch (_) {
     return [];
   }
 }
 
+function loadSqlTemplates() {
+  const sysList = readTemplatesFile(TEMPLATES_FILE, 'system');
+  const customList = readTemplatesFile(CUSTOM_TEMPLATES_FILE, 'custom');
+  const merged = new Map();
+  for (const t of sysList) merged.set(t.id, t);
+  for (const t of customList) merged.set(t.id, t);
+  return Array.from(merged.values());
+}
+
+function saveCustomTemplatesArray(list) {
+  if (!fs.existsSync(CONFIG_DIR)) {
+    fs.mkdirSync(CONFIG_DIR, { recursive: true });
+  }
+  const clean = list.map(({ origin, ...rest }) => rest);
+  fs.writeFileSync(
+    CUSTOM_TEMPLATES_FILE,
+    JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), templates: clean }, null, 2),
+    'utf8'
+  );
+}
+
 function upsertSqlTemplate(input) {
-  const templates = loadSqlTemplates();
   const check = validateSelectOnlySql(input.sql || '');
   if (!check.ok) {
     throw new Error(check.error);
@@ -590,19 +614,74 @@ function upsertSqlTemplate(input) {
     sql: check.cleanSql
   };
 
-  const idx = templates.findIndex((t) => t.id === id);
-  if (idx >= 0) templates[idx] = entry;
-  else templates.push(entry);
+  // Nove / uporabniške predloge se vedno shranijo v ločeno datoteko sqlTemplates.custom.json,
+  // da jih nadgradnja RosUtils-Portable.zip nikoli ne prepiše!
+  const customList = readTemplatesFile(CUSTOM_TEMPLATES_FILE, 'custom');
+  const idx = customList.findIndex((t) => t.id === id);
+  if (idx >= 0) customList[idx] = { ...entry, origin: 'custom' };
+  else customList.push({ ...entry, origin: 'custom' });
 
-  fs.writeFileSync(TEMPLATES_FILE, JSON.stringify({ version: 1, templates }, null, 2), 'utf8');
-  return entry;
+  saveCustomTemplatesArray(customList);
+  return { ...entry, origin: 'custom' };
 }
 
 function deleteSqlTemplate(id) {
-  const templates = loadSqlTemplates();
-  const next = templates.filter((t) => t.id !== id);
-  fs.writeFileSync(TEMPLATES_FILE, JSON.stringify({ version: 1, templates: next }, null, 2), 'utf8');
-  return next.length !== templates.length;
+  const customList = readTemplatesFile(CUSTOM_TEMPLATES_FILE, 'custom');
+  const nextCustom = customList.filter((t) => t.id !== id);
+  if (nextCustom.length !== customList.length) {
+    saveCustomTemplatesArray(nextCustom);
+    return true;
+  }
+  return false;
+}
+
+function exportSqlTemplates({ scope = 'custom' } = {}) {
+  const list = scope === 'all'
+    ? loadSqlTemplates()
+    : readTemplatesFile(CUSTOM_TEMPLATES_FILE, 'custom');
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    scope,
+    templates: list.map(({ origin, ...rest }) => rest)
+  };
+}
+
+function importSqlTemplates(payload) {
+  const rawList = Array.isArray(payload) ? payload : (Array.isArray(payload?.templates) ? payload.templates : []);
+  if (rawList.length === 0) {
+    throw new Error('Datoteka ne vsebuje nobene veljavne SQL predloge (pričakovano polje "templates": [...]).');
+  }
+  const customList = readTemplatesFile(CUSTOM_TEMPLATES_FILE, 'custom');
+  const byId = new Map(customList.map((t) => [t.id, t]));
+  let imported = 0;
+  const skipped = [];
+
+  for (const item of rawList) {
+    if (!item || !item.sql || !item.naziv) {
+      skipped.push(item?.naziv || '(brez naziva)');
+      continue;
+    }
+    const check = validateSelectOnlySql(item.sql);
+    if (!check.ok) {
+      skipped.push(`${item.naziv} (${check.error})`);
+      continue;
+    }
+    const id = String(item.id || item.naziv.toLowerCase().replace(/[^a-z0-9]+/g, '_')).replace(/^_+|_+$/g, '') || `tpl_${Date.now()}_${imported}`;
+    byId.set(id, {
+      id,
+      kategorija: String(item.kategorija || 'Uvoženo').trim(),
+      naziv: String(item.naziv).trim(),
+      dbAlias: normalizeAlias(item.dbAlias, 'GASTRO'),
+      opis: String(item.opis || '').trim(),
+      sql: check.cleanSql,
+      origin: 'custom'
+    });
+    imported++;
+  }
+
+  saveCustomTemplatesArray(Array.from(byId.values()));
+  return { imported, skipped, totalTemplates: loadSqlTemplates().length };
 }
 
 function loadSqlKnowledge() {
@@ -762,6 +841,9 @@ module.exports = {
   loadSqlTemplates,
   upsertSqlTemplate,
   deleteSqlTemplate,
+  exportSqlTemplates,
+  importSqlTemplates,
+  CUSTOM_TEMPLATES_FILE,
   loadSqlKnowledge,
   searchSqlKnowledge,
   inspectTableSchema

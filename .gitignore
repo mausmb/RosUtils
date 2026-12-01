@@ -3,6 +3,7 @@ dist-portable/
 install/*.zip
 config/config.json
 config/iniSources.json
+config/sqlTemplates.custom.json
 config/sessions/
 .env
 *.log

@@ -10,7 +10,9 @@ const {
   executeReadOnlySelect,
   loadSqlTemplates,
   upsertSqlTemplate,
-  deleteSqlTemplate
+  deleteSqlTemplate,
+  exportSqlTemplates,
+  importSqlTemplates
 } = require('../services/sqlReadOnlyService');
 
 const router = express.Router();
@@ -94,6 +96,29 @@ router.post('/api/templates/delete', (req, res) => {
   try {
     const removed = deleteSqlTemplate(req.body?.id);
     return res.json({ ok: true, removed, templates: loadSqlTemplates() });
+  } catch (err) {
+    return res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+router.get('/api/templates/export', (req, res) => {
+  try {
+    const scope = String(req.query.scope || 'custom').toLowerCase() === 'all' ? 'all' : 'custom';
+    const data = exportSqlTemplates({ scope });
+    const filename = scope === 'all' ? 'sqlTemplates_vse.json' : 'sqlTemplates_lokalne.json';
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(JSON.stringify(data, null, 2));
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+router.post('/api/templates/import', (req, res) => {
+  try {
+    const payload = req.body?.payload || req.body;
+    const result = importSqlTemplates(payload);
+    return res.json({ ok: true, ...result, templates: loadSqlTemplates() });
   } catch (err) {
     return res.status(400).json({ ok: false, error: err.message });
   }

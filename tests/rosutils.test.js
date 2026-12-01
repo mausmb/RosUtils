@@ -15,7 +15,12 @@ const {
   prepareSqlAndBinds,
   validateSelectOnlySql,
   executeReadOnlySelect,
-  loadSqlTemplates
+  loadSqlTemplates,
+  upsertSqlTemplate,
+  deleteSqlTemplate,
+  exportSqlTemplates,
+  importSqlTemplates,
+  CUSTOM_TEMPLATES_FILE
 } = require('../src/services/sqlReadOnlyService');
 const {
   parseFlexibleDateTime,
@@ -392,8 +397,45 @@ test('5. Integracijski test: Mock Oracle baza + Kronologija primeri + MOBINI zap
     const templates = loadSqlTemplates();
     const naroczTpl = templates.find((t) => t.id === 'narocz_vr_pregled');
     assert.ok(naroczTpl);
+    assert.equal(naroczTpl.origin, 'system');
     const sqlRes = await executeReadOnlySelect({ sql: 'SELECT * FROM NAROCZ_VR WHERE NAROCZ_ID = 1000', dbAlias: 'GASTRO' });
     assert.equal(sqlRes.rowCount, 1);
+
+    // D2) Lokalne predloge (sqlTemplates.custom.json) + Izvoz/Uvoz JSON
+    const hadCustom = fs.existsSync(CUSTOM_TEMPLATES_FILE);
+    const customBackup = hadCustom ? fs.readFileSync(CUSTOM_TEMPLATES_FILE, 'utf8') : null;
+    try {
+      const savedEntry = upsertSqlTemplate({
+        id: 'test_lokalna_predloga',
+        kategorija: 'Test',
+        naziv: 'Testna lokalna predloga',
+        opis: 'testna lokalna za storno',
+        dbAlias: 'GASTRO',
+        sql: 'SELECT * FROM RACGLAVA WHERE RACUN_ID = :racun_id'
+      });
+      assert.equal(savedEntry.id, 'test_lokalna_predloga');
+      assert.equal(savedEntry.origin, 'custom');
+      assert.ok(loadSqlTemplates().some((t) => t.id === 'test_lokalna_predloga' && t.origin === 'custom'));
+
+      const exported = exportSqlTemplates({ scope: 'custom' });
+      assert.ok(exported.templates.some((t) => t.id === 'test_lokalna_predloga'));
+
+      deleteSqlTemplate('test_lokalna_predloga');
+      assert.equal(loadSqlTemplates().some((t) => t.id === 'test_lokalna_predloga'), false);
+
+      const imp = importSqlTemplates({
+        templates: [
+          ...exported.templates,
+          { id: 'bad_delete', naziv: 'Bad', sql: 'DELETE FROM RACGLAVA' }
+        ]
+      });
+      assert.ok(imp.imported >= 1);
+      assert.equal(imp.skipped.length, 1);
+      assert.ok(loadSqlTemplates().some((t) => t.id === 'test_lokalna_predloga' && t.origin === 'custom'));
+    } finally {
+      if (hadCustom) fs.writeFileSync(CUSTOM_TEMPLATES_FILE, customBackup, 'utf8');
+      else if (fs.existsSync(CUSTOM_TEMPLATES_FILE)) fs.unlinkSync(CUSTOM_TEMPLATES_FILE);
+    }
 
     // E) Preizkus HTTP strežnika in prijave prek localAdmins v config.json (s šumniki v geslu!)
     const app = createApp({ skipConfigInit: true, sessionDir: path.join(tmpDir, 'sessions') });

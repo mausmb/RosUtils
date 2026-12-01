@@ -114,11 +114,24 @@ Odprite nov zavihek **➕ SQL Interpreter (`SELECT`)** ali izberite predlogo v *
 
 Serviserji lahko nabor znanja in preverjenih `SELECT` poizvedb širijo sproti brez programiranja na tri načine:
 
-### 5.1 Dodajanje in urejanje SQL predlog neposredno v vmesniku (`config/sqlTemplates.json`)
-* Ko v SQL Interpreterju sestavite uporaben `SELECT` stavek (po želji s parametri `:racun_id`, `:narocz_id`, `:datum_od` ...), kliknite gumb **`📚 + Kot predloga`** (ali odprite **`📚 SQL Predloge` → `➕ Nova predloga`**).
-* Vnesite **Kategorijo**, **Naziv** in čim bolj jasen **Opis s ključnimi besedami** (npr. *"storno računa, blagajna, FURS, natakar"*).
-* Predloga se takoj shrani v `config/sqlTemplates.json` — od tega trenutka jo vidita **SQL Interpreter** in **AI pomočnik** (ki jo ob sorodnem vprašanju sam poišče in odpre).
-* Zastarele predloge lahko izbrišete z gumbom **`🗑️ Briši`** v oknu `📚 SQL Predloge`.
+### 5.1 Dodajanje, iskanje, izvoz in uvoz SQL predlog (`sqlTemplates.json` + `sqlTemplates.custom.json`)
+Sistem loči med dvema datotekama predlog:
+* **`config/sqlTemplates.json` (`🌐 ROS`):** Sistemske ROS predloge, ki so del uradnega paketa `RosUtils` (GitHub / `RosUtils-Portable.zip`).
+* **`config/sqlTemplates.custom.json` (`⭐ Lokalna`):** Lokalne predloge, ki jih dodate pri naročniku. Ta datoteka **ni vključena v ZIP paket**, zato je nadgradnja `RosUtils` **nikoli ne prepiše**.
+
+Kako upravljate predloge v oknu **`📚 SQL Predloge`**:
+1. **Iskanje in filtriranje:** V vrhu okna lahko iščete po nazivu, opisu, kategoriji, imenu tabele ali SQL stavku ter filtrirate po **Kategoriji** ali **Viru** (`Vsi viri`, `🌐 ROS sistemske`, `⭐ Lokalne (naročnik)`).
+2. **Dodajanje nove predloge:** Ko v SQL Interpreterju sestavite uporaben `SELECT` stavek (po želji s parametri `:racun_id`, `:narocz_id`, `:datum_od` ...), kliknite **`📚 + Kot predloga`** (ali **`📚 SQL Predloge` → `➕ Nova predloga`**). Vnesite **Kategorijo**, **Naziv** in jasen **Opis s ključnimi besedami** (npr. *"storno računa, blagajna, FURS, natakar"*). Predloga se shrani v `config/sqlTemplates.custom.json` in je takoj na voljo tako v SQL Interpreterju kot AI pomočniku.
+3. **Varnostna kopija in prenos na novo instalacijo (`⬇ Izvozi` / `⬆ Uvozi JSON`):**
+   * S klikom **`⬇ Izvozi lokalne`** (ali **`⬇ Izvozi vse`**) prenesete JSON datoteko z vsemi predlogami.
+   * Po novi namestitvi ali na drugem strežniku kliknete **`⬆ Uvozi JSON`** in izberete izvoženo JSON datoteko — sistem preveri, da so vsi stavki varni `SELECT` stavki, in jih uvozi v `config/sqlTemplates.custom.json`.
+   * Lokalne predloge lahko kadarkoli izbrišete z gumbom **`🗑️ Briši`**.
+
+**Primeri iskanja predloge prek AI Chat Bota:**
+* *"Katere SQL predloge imaš za naročila?"* → AI pokliče orodje `poisci_sql_predloge` in izpiše seznam ustreznih predlog z opisi.
+* *"Poišči predlogo za naročila strank (`NAROCZ_GL`) in mi jo odpri v SQL zavihku."* → AI najde predlogo in jo odpre neposredno v novem zavihku SQL Interpreterja.
+* *"Imaš predlogo za pogodbe dobaviteljev ali za zadnje račune v GASTRO?"* → AI poišče ujemajoče predloge (tudi med lokalnimi v `sqlTemplates.custom.json`) in ponudi zagon ali odprtje.
+* *"Poišči predlogo za storno račune in jo odpri za datum od 01.11.2026."* → AI poišče vašo lokalno predlogo po ključnih besedah iz opisa in pripravi `SELECT` stavek v SQL zavihku.
 
 ### 5.2 Živo branje stolpcev baze (`opisi_tabelo_v_bazi`) in ROS slovar (`data/sqlKnowledge.json`)
 * Kadar od AI pomočnika zahtevate nov `SELECT`, za katerega predloge še ni, AI samodejno pokliče bralno orodje **`opisi_tabelo_v_bazi`**, ki v bazi sproti preveri točna imena tabel (`USER_TABLES`) in stolpcev (`USER_TAB_COLUMNS` / `ALL_SYNONYMS` na Oracle, `INFORMATION_SCHEMA` na MS SQL) — zato si ne izmišljuje neobstoječih stolpcev.
