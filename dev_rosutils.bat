@@ -3,6 +3,7 @@ setlocal
 title RosUtils (DEV :3028)
 cd /d "%~dp0"
 set "NLS_LANG=SLOVENIAN_SLOVENIA.EE8MSWIN1250"
+set "PORT=3028"
 
 echo ========================================================
 echo   RosUtils (DEV)

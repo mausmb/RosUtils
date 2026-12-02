@@ -16,6 +16,19 @@
       "opomba": "Standardna INI tabela za Naročila (SETUP_ID=0 osnovni, SETUP_ID>0 profilni)."
     },
     {
+      "id": "gastro_sifrantiini",
+      "naziv": "Šifranti — SIFRANTIINI",
+      "podrocje": "SIFRANTI",
+      "dbAlias": "GASTRO",
+      "schemaOwner": "",
+      "tableName": "SIFRANTIINI",
+      "seqName": "SEQ_SIFRANTIINI_ID",
+      "adapterType": "KEY_VALUE_INI",
+      "catalogFile": "",
+      "active": true,
+      "opomba": "Nastavitvena tabela za centralno aplikacijo ROS Šifranti na povezavi GASTRO (PROJEKT_ID=90, SETUP_ID=0 osnovni, SETUP_ID>0 profilni)."
+    },
+    {
       "id": "fakt_faktureini",
       "naziv": "Fakture — FAKTUREINI",
       "podrocje": "FAKTURE",
