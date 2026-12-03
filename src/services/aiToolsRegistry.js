@@ -117,9 +117,14 @@ function createRosUtilsTools() {
             ? sc.selectedClobCol
             : null);
 
+        const rawQuery = String(args.iskalniNiz || '').trim();
+        const isShowAllQuery = /^(\*|vse|vsi|all|vsi parametri|vse nastavitve)$/i.test(rawQuery);
+        const effectiveQueryText = isShowAllQuery ? '' : rawQuery;
+        const effectiveKeywords = isShowAllQuery ? [] : (Array.isArray(args.kljucneBesede) ? args.kljucneBesede : []);
+
         const res = await searchSettings({
-          queryText: args.iskalniNiz || '',
-          keywords: Array.isArray(args.kljucneBesede) ? args.kljucneBesede : [],
+          queryText: effectiveQueryText,
+          keywords: effectiveKeywords,
           sourceId: effectiveSourceId,
           podrocje: effectiveSourceId === 'ALL' ? (args.podrocje || '') : '',
           profileId: effectiveProfileId,
@@ -146,12 +151,13 @@ function createRosUtilsTools() {
           })),
           uiEffect: {
             type: 'NASTAVITVE_FILTER',
-            queryText: args.iskalniNiz || (Array.isArray(args.kljucneBesede) ? args.kljucneBesede.join(' ') : ''),
+            queryText: effectiveQueryText || effectiveKeywords.join(' '),
             sourceId: effectiveSourceId,
             profileId: effectiveProfileId,
             clobColumn: effectiveClobCol,
             podrocje: effectiveSourceId === 'ALL' ? (args.podrocje || '') : '',
             totalFound: res.totalFound,
+            warnings: res.warnings || [],
             items: res.items
           }
         };

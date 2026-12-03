@@ -590,6 +590,7 @@
           if (eff.type === 'NASTAVITVE_FILTER') {
             if (eff.sourceId) self.selectedSourceId = eff.sourceId;
             if (eff.queryText !== undefined) self.searchQuery = eff.queryText;
+            self.warnings = Array.isArray(eff.warnings) ? eff.warnings : [];
             if (Array.isArray(eff.items)) {
               self.items = eff.items;
               if (window.clearRosGridFilters) window.clearRosGridFilters();
@@ -605,6 +606,9 @@
       },
 
       async onSourceChange() {
+        this.searchQuery = '';
+        this.warnings = [];
+        if (window.clearRosGridFilters) window.clearRosGridFilters();
         if (this.selectedSourceId === 'ALL') {
           this.viewMode = 'grid';
           this.profiles = [{ id: 0, label: 'Vsi profili' }];
