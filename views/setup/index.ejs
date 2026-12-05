@@ -30,7 +30,7 @@
   <% } %>
 
   <!-- 1. SPLOŠNE NASTAVITVE, ORACLE / MS SQL PRIVZETE VREDNOSTI IN GEMINI API KEY -->
-  <form action="/setup/save-general" method="POST" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
+  <form action="/setup/save-general" method="POST" data-dirty-guard="true" data-dirty-message="V splošnih nastavitvah imate neshranjene spremembe. Ali jih želite shraniti ali zavreči?" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4">
     <h2 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">1. Privzeti tip baze, Vloge baz, Oracle / MS SQL gonilnik in Google Gemini API</h2>
 
     <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -240,6 +240,8 @@
         <form
           action="/setup/save-connection"
           method="POST"
+          data-dirty-guard="true"
+          data-dirty-message="Na podatkovni povezavi imate neshranjene spremembe. Ali jih želite shraniti ali zavreči?"
           class="border border-slate-200 rounded-xl p-3.5 space-y-2.5 bg-slate-50/60"
           x-data="{
             connDbType: '<%= initConnType %>',
@@ -425,7 +427,7 @@
       <% }); %>
     </div>
 
-    <form action="/setup/save-local-admin" method="POST" class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1">
+    <form action="/setup/save-local-admin" method="POST" data-dirty-guard="true" data-dirty-message="Pri lokalnem servisnem računu imate neshranjene podatke." class="grid grid-cols-1 sm:grid-cols-5 gap-2 pt-1">
       <input type="text" name="username" placeholder="Uporabniško ime (npr. servis)" required class="border border-slate-300 rounded px-2.5 py-1.5 font-mono" />
       <input type="password" name="password" placeholder="Novo geslo" required class="border border-slate-300 rounded px-2.5 py-1.5" />
       <input type="text" name="naziv" placeholder="Naziv (npr. ROS Servis)" class="border border-slate-300 rounded px-2.5 py-1.5" />

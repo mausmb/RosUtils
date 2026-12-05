@@ -15,7 +15,10 @@ const {
   authMiddleware,
   sessionMiddleware,
   fileSessionStore,
-  kronologijaService
+  kronologijaService,
+  readinessService,
+  errorHandler,
+  securityMiddleware
 } = require('@ros/core');
 const rosSkupni = require('@ros/skupni');
 const rosUiAssets = require('@ros/ui-assets');
@@ -73,6 +76,9 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
     });
   }
 
+  app.use(securityMiddleware.createSecurityHeadersMiddleware());
+  app.use(securityMiddleware.createLoginRateLimiter());
+
   app.get('/favicon.ico', (_req, res) => res.status(204).end());
 
   app.get('/health', (_req, res) => {
@@ -87,6 +93,8 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
       timestamp: new Date().toISOString()
     });
   });
+
+  app.use(readinessService.createReadinessMiddleware({ appTitle: 'RosUtils', requireDb: false }));
 
   const vendorDir = fs.existsSync(path.join(APP_ROOT, 'vendor'))
     ? path.join(APP_ROOT, 'vendor')
@@ -239,13 +247,7 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
     res.status(404).render('errors/404', { title: 'Stran ne obstaja', url: req.originalUrl });
   });
 
-  app.use((err, _req, res, _next) => {
-    console.error('[ROSUTILS ERROR]', err);
-    res.status(500).render('errors/500', {
-      title: 'Napaka strežnika',
-      message: err?.message || 'Neznana napaka.'
-    });
-  });
+  app.use(errorHandler.createErrorHandler({ homeHref: '/kronologija' }));
 
   return app;
 }

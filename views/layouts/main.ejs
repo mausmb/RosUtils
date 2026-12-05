@@ -179,6 +179,8 @@
     <% } %>
   </div>
 
+  <%- include('partials/uiDialogs') %>
+  <script defer src="/vendor/ros-dirty-guard.js"></script>
   <% if (currentUser) { %>
     <script src="/ai-assets/ros-ai-widget.js"></script>
     <script>

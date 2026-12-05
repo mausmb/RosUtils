@@ -12,7 +12,7 @@ if (!process.env.NLS_LANG) {
 }
 
 const { initRosUtilsConfig, APP_ROOT } = require('./config/bootConfig');
-const { localConfig, dbManager } = require('@ros/core');
+const { localConfig, dbManager, readinessService } = require('@ros/core');
 const { createApp } = require('./app');
 
 // V prenosnem (Zero-Install) paketu najprej preveri priloženi runtime/instantclient_19_24
@@ -34,11 +34,13 @@ function applyPortableOracleFallback() {
 }
 
 async function start() {
+  readinessService.beginBoot('RosUtils');
   initRosUtilsConfig();
   applyPortableOracleFallback();
   const cfg = localConfig.loadConfig(true);
 
   if (localConfig.isConfigured()) {
+    readinessService.setPhase('CONNECTING_DB', 'Povezovanje z bazo podatkov (Oracle / MS SQL)...');
     try {
       await dbManager.initPools(true);
       const statuses = dbManager.getPoolStatus();
@@ -54,6 +56,7 @@ async function start() {
   } else {
     console.log('[ROSUTILS] Podatkovna povezava še ni nastavljena — odprite /setup v brskalniku.');
   }
+  readinessService.markReady('RosUtils je pripravljen.');
 
   let lastActivityTs = Date.now();
   const app = createApp({

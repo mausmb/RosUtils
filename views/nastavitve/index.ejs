@@ -648,6 +648,9 @@
         this.jsonEditor.diff = null;
         this.jsonEditor.okMsg = '';
         this.jsonEditor.errMsg = '';
+        if (window.RosDirtyGuard && this.viewMode === 'json') {
+          window.RosDirtyGuard.markDirty('Imate neshranjene spremembe v MOBINI JSON urejevalniku.');
+        }
         try {
           const parsed = JSON.parse(this.jsonEditor.raw || '{}');
           const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.mobini) ? parsed.mobini : null);
@@ -680,6 +683,7 @@
           if (!d.ok) throw new Error(d.error || 'Napaka pri branju JSON-a.');
           this.jsonEditor.raw = d.rawJson || '';
           this.validateJsonLocally();
+          if (window.RosDirtyGuard) window.RosDirtyGuard.markClean();
         } catch (err) {
           this.jsonEditor.errMsg = err.message;
         }
@@ -759,6 +763,7 @@
           if (!r.ok || !d.ok) throw new Error(d.error || 'Shranjevanje ni uspelo.');
           this.jsonEditor.diff = null;
           this.jsonEditor.okMsg = d.summary || 'JSON shranjen.';
+          if (window.RosDirtyGuard) window.RosDirtyGuard.markClean();
           await this.loadParameters();
         } catch (err) {
           this.jsonEditor.errMsg = err.message;
