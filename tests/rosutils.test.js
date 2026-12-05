@@ -486,13 +486,18 @@ test('6. Legacy XOR prijava (Btrieve + Zrinski, CP1250 in HEX FNovaPrijava) ter 
   assert.equal(authService.verifyLegacyXorPassword('GESLOČŠŽ', btrieveHex), true);
   assert.equal(authService.verifyLegacyXorPassword('narobe', zrinskiHex), false);
 
-  // Fallback na OSEBJE.GESLO tudi ko je useBcrypt=true in BGESLO prazno
+  // geslomix = 0 (useBcrypt=false): privzeto OSEBJE.GESLO + fallback na OSEBJE.BGESLO
   assert.equal(
-    await authService.verifyOsebjePassword('JOZE', 'test123', { BGESLO: '', GESLO: zrinskiHex }, true),
+    await authService.verifyOsebjePassword('JOZE', 'test123', { BGESLO: '', GESLO: zrinskiHex }, false),
     true
   );
   assert.equal(
-    await authService.verifyOsebjePassword('JOZE', 'gesločšž', { BGESLO: null, GESLO: btrieveRaw }, true),
+    await authService.verifyOsebjePassword('JOZE', 'gesločšž', { BGESLO: null, GESLO: btrieveRaw }, false),
     true
+  );
+  // geslomix = 1 (useBcrypt=true): strogo BGESLO brez fallbacka na OSEBJE.GESLO
+  assert.equal(
+    await authService.verifyOsebjePassword('JOZE', 'test123', { BGESLO: '', GESLO: zrinskiHex }, true),
+    false
   );
 });

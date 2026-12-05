@@ -912,7 +912,8 @@
       },
 
       async removeSource(id) {
-        if (!confirm('Odstranim vir iz registra?')) return;
+        const ok = await window.uiConfirm('Odstranim vir iz registra?', { title: 'Brisanje vira', danger: true, confirmText: 'Odstrani' });
+        if (!ok) return;
         const r = await fetch('/nastavitve/api/sources/delete', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

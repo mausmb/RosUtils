@@ -272,10 +272,9 @@
               </button>
               <% if (!['GASTRO', 'DBRECEPC', 'DBFAKT', 'DBGKSK'].includes(al.alias)) { %>
                 <button
-                  type="submit"
-                  formaction="/setup/delete-connection"
-                  onclick="return confirm('Odstranim povezavo <%= al.alias %>?')"
-                  class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px]"
+                  type="button"
+                  @click="deleteCardConnection($el.closest('form'), '<%= al.alias %>')"
+                  class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] cursor-pointer"
                   title="Izbriši povezavo"
                 >🗑️</button>
               <% } %>
@@ -477,6 +476,18 @@
         } finally {
           setBusy(false);
         }
+      },
+
+      async deleteCardConnection(formEl, alias) {
+        if (!formEl) return;
+        const ok = await window.uiConfirm('Odstranim povezavo ' + alias + '?', {
+          title: 'Brisanje povezave',
+          danger: true,
+          confirmText: 'Odstrani'
+        });
+        if (!ok) return;
+        formEl.action = '/setup/delete-connection';
+        formEl.submit();
       }
     };
   }

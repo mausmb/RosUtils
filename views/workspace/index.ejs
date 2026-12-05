@@ -1220,7 +1220,8 @@
       },
 
       async removeSqlTemplate(id) {
-        if (!confirm('Odstranim lokalno SQL predlogo iz knjižnice?')) return;
+        const ok = await window.uiConfirm('Odstranim lokalno SQL predlogo iz knjižnice?', { title: 'Brisanje predloge', danger: true, confirmText: 'Odstrani' });
+        if (!ok) return;
         const r = await fetch('/api/templates/delete', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1310,7 +1311,8 @@
       },
 
       async removeSavedQuery(id) {
-        if (!confirm('Izbrišem shranjeno poizvedbo?')) return;
+        const ok = await window.uiConfirm('Izbrišem shranjeno poizvedbo?', { title: 'Brisanje poizvedbe', danger: true, confirmText: 'Izbriši' });
+        if (!ok) return;
         await fetch('/api/saved-queries/delete', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

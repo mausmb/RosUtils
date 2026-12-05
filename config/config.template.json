@@ -1,6 +1,7 @@
 {
   "appHost": "127.0.0.1",
   "appPort": 3028,
+  "geslomix": 1,
   "basePath": "",
   "idleShutdownMin": 120,
   "sessionTimeoutMin": 480,
