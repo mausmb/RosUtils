@@ -1018,6 +1018,497 @@ async function discoverIniTablesOnAlias(dbAlias) {
   return discovered;
 }
 
+// ===========================================================================
+// UREJANJE FIZIČNIH POLJ TABEL MOBILE_SETUP IN MOBILE (USKLAJENO S ŠIFRANTI)
+// ===========================================================================
+
+function toNullableIntVal(val) {
+  if (val === undefined || val === null || String(val).trim() === '') return null;
+  const n = parseInt(String(val).trim(), 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+function cleanStrVal(val, maxLen = 0) {
+  const s = String(val ?? '').trim();
+  if (!s) return null;
+  return maxLen > 0 ? s.slice(0, maxLen) : s;
+}
+
+function cleanFlagVal(val, maxLen = 1, defaultVal = null) {
+  const s = String(val ?? '').trim().toUpperCase();
+  if (!s) return defaultVal;
+  return s.slice(0, maxLen);
+}
+
+function getMobileRecordKind(source) {
+  const tbl = String(source?.tableName || '').trim().toUpperCase();
+  if (tbl === 'MOBILE_SETUP') return 'MOBILE_SETUP';
+  if (tbl === 'MOBILE') return 'MOBILE';
+  return null;
+}
+
+function createDefaultMobileRecord(kind, nextId = 1) {
+  if (kind === 'MOBILE') {
+    return {
+      MOBILE_ID: nextId,
+      NAZIV: '',
+      MOBILE_SETUP_ID: '',
+      SETUP_NAZIV: '',
+      POSPRINTER_ID: '',
+      PRINTER_NAZIV: '',
+      OPOMBA: '',
+      AKTIVNOST: 'A',
+      KOMANDA: ''
+    };
+  }
+  return {
+    MOBILE_SETUP_ID: nextId,
+    NAZIV: '',
+    TOCILNICA_ID: '',
+    TOCILNICA_NAZIV: '',
+    KUHINJA_ID: '',
+    KUHINJA_NAZIV: '',
+    TIPKE_POS_ID: '',
+    TIPKE_POS_NAZIV: '',
+    F_POS_ID: '',
+    F_POSLOVNI_PROSTOR_ID: '',
+    FISKALIZACIJA: 1,
+    FIRMA: '',
+    FIRMA_NAZIV: '',
+    DAVCNA_ZAFURS: '',
+    ZOI_LOKALNO: 'D',
+    HIS_DESTINACIJA: '',
+    HIS_OBRAT: '',
+    NAZIVPODJETJA: '',
+    NASLOVPODJETJA: '',
+    DDVPODJETJA: '',
+    NAZIVPRODAJNEGAMESTA: '',
+    NAZIVSTREGELVASJE: '',
+    NAZIVZAHVALA1: '',
+    NAZIVZAHVALA2: '',
+    NAZIVZAHVALA3: '',
+    NAZIVZAHVALA4: '',
+    CERTIFIKAT: '',
+    HTSTYLENAME: '',
+    HTCOLOR: '',
+    VNOSPOGRINJKOV: 'N',
+    OBRATPRODAJNEGAMESTA: '',
+    NASLOVPRODAJNEGA: '',
+    POPUST99: 'D',
+    POPUSTLOJALNOST: 'N',
+    KKARTICEVPLACILIH: 'D',
+    POPUSTIZPIS: 'D',
+    NFCPRIJAVA: 'N',
+    SET_TISKALNIKOV: 1
+  };
+}
+
+async function readMobileRecord({ sourceId, profileId = null, isNew = false }) {
+  const source = getSourceById(sourceId);
+  if (!source) throw new Error(`Vir nastavitev "${sourceId}" ne obstaja.`);
+  const kind = getMobileRecordKind(source);
+  if (!kind) {
+    throw new Error(`Vir "${source.tableName}" ni tabela MOBILE ali MOBILE_SETUP.`);
+  }
+  if (!dbManager.isDbReady()) {
+    return {
+      ok: true,
+      dbConnected: false,
+      kind,
+      source,
+      isNew: Boolean(isNew),
+      record: createDefaultMobileRecord(kind, Number(profileId || 1)),
+      extraCols: { hasSetTiskalnikov: kind === 'MOBILE_SETUP', hasKomanda: kind === 'MOBILE' }
+    };
+  }
+
+  const dbOpts = { db: source.dbAlias, skipAudit: true };
+  const qualified = buildQualifiedTable(source.schemaOwner, source.tableName);
+  const pkCol = kind === 'MOBILE' ? 'MOBILE_ID' : 'MOBILE_SETUP_ID';
+
+  if (isNew) {
+    const maxRows = await queryRunner.query(
+      `SELECT COALESCE(MAX(${pkCol}), 0) AS MAXID FROM ${qualified}`,
+      {},
+      dbOpts
+    );
+    const nextId = Number(maxRows?.[0]?.MAXID || 0) + 1;
+    // Preveri ali obstaja SET_TISKALNIKOV / KOMANDA v vzorčni vrstici
+    const sampleRows = await queryRunner.query(
+      `SELECT * FROM ${qualified} WHERE 1=0`,
+      {},
+      dbOpts
+    ).catch(() => []);
+    const probeRows = sampleRows.length ? sampleRows : await queryRunner.query(
+      `SELECT * FROM ${qualified} WHERE ${pkCol} = (SELECT MIN(${pkCol}) FROM ${qualified})`,
+      {},
+      dbOpts
+    ).catch(() => []);
+    const sampleKeys = probeRows[0] ? Object.keys(probeRows[0]).map((k) => k.toUpperCase()) : [];
+    return {
+      ok: true,
+      dbConnected: true,
+      kind,
+      source,
+      isNew: true,
+      record: createDefaultMobileRecord(kind, nextId),
+      extraCols: {
+        hasSetTiskalnikov: sampleKeys.length === 0 ? true : sampleKeys.includes('SET_TISKALNIKOV'),
+        hasKomanda: sampleKeys.length === 0 ? true : sampleKeys.includes('KOMANDA')
+      }
+    };
+  }
+
+  const id = toNullableIntVal(profileId);
+  if (id === null || id < 0) {
+    throw new Error(`Neveljaven ID zapisa (${pkCol}).`);
+  }
+
+  if (kind === 'MOBILE') {
+    const rows = await queryRunner.query(
+      `SELECT
+         M.*,
+         MS.NAZIV AS SETUP_NAZIV,
+         PP.LOKACIJA AS PRINTER_NAZIV
+       FROM ${qualified} M
+       LEFT JOIN MOBILE_SETUP MS ON MS.MOBILE_SETUP_ID = M.MOBILE_SETUP_ID
+       LEFT JOIN POSPRINTER PP ON PP.POSPRINTER_ID = M.POSPRINTER_ID
+       WHERE M.MOBILE_ID = :id`,
+      { id },
+      dbOpts
+    );
+    if (!rows.length) {
+      throw new Error(`Naprava MOBILE_ID=${id} ne obstaja.`);
+    }
+    const r = rows[0];
+    const hasKomanda = Object.prototype.hasOwnProperty.call(r, 'KOMANDA');
+    return {
+      ok: true,
+      dbConnected: true,
+      kind,
+      source,
+      isNew: false,
+      record: {
+        MOBILE_ID: r.MOBILE_ID,
+        NAZIV: r.NAZIV ?? '',
+        MOBILE_SETUP_ID: r.MOBILE_SETUP_ID ?? '',
+        SETUP_NAZIV: r.SETUP_NAZIV ?? '',
+        POSPRINTER_ID: r.POSPRINTER_ID ?? '',
+        PRINTER_NAZIV: r.PRINTER_NAZIV ?? '',
+        OPOMBA: r.OPOMBA ?? '',
+        AKTIVNOST: r.AKTIVNOST ?? 'A',
+        KOMANDA: hasKomanda ? (r.KOMANDA ?? '') : ''
+      },
+      extraCols: { hasKomanda }
+    };
+  }
+
+  // MOBILE_SETUP
+  const rows = await queryRunner.query(
+    `SELECT
+       MS.*,
+       SM_TOC.NAZIV AS TOCILNICA_NAZIV,
+       SM_KUH.NAZIV AS KUHINJA_NAZIV,
+       SM_TIP.NAZIV AS TIPKE_POS_NAZIV,
+       F.NAZIV AS FIRMA_NAZIV
+     FROM ${qualified} MS
+     LEFT JOIN STR_MESTO SM_TOC ON SM_TOC.STR_MESTO_ID = MS.TOCILNICA_ID
+     LEFT JOIN STR_MESTO SM_KUH ON SM_KUH.STR_MESTO_ID = MS.KUHINJA_ID
+     LEFT JOIN STR_MESTO SM_TIP ON SM_TIP.STR_MESTO_ID = MS.TIPKE_POS_ID
+     LEFT JOIN FIRME F ON F.FIRMA = MS.FIRMA
+     WHERE MS.MOBILE_SETUP_ID = :id`,
+    { id },
+    dbOpts
+  );
+  if (!rows.length) {
+    throw new Error(`Prodajno mesto MOBILE_SETUP_ID=${id} ne obstaja.`);
+  }
+  const r = rows[0];
+  const hasSetTiskalnikov = Object.prototype.hasOwnProperty.call(r, 'SET_TISKALNIKOV');
+  const rec = createDefaultMobileRecord('MOBILE_SETUP', r.MOBILE_SETUP_ID);
+  for (const k of Object.keys(rec)) {
+    if (Object.prototype.hasOwnProperty.call(r, k)) {
+      rec[k] = r[k] === null || r[k] === undefined ? '' : r[k];
+    }
+  }
+  rec.MOBILE_SETUP_ID = r.MOBILE_SETUP_ID;
+  rec.TOCILNICA_NAZIV = r.TOCILNICA_NAZIV ?? '';
+  rec.KUHINJA_NAZIV = r.KUHINJA_NAZIV ?? '';
+  rec.TIPKE_POS_NAZIV = r.TIPKE_POS_NAZIV ?? '';
+  rec.FIRMA_NAZIV = r.FIRMA_NAZIV ?? '';
+  if (hasSetTiskalnikov) {
+    rec.SET_TISKALNIKOV = r.SET_TISKALNIKOV ?? 1;
+  }
+
+  return {
+    ok: true,
+    dbConnected: true,
+    kind,
+    source,
+    isNew: false,
+    record: rec,
+    extraCols: { hasSetTiskalnikov }
+  };
+}
+
+async function saveMobileRecord({ sourceId, origId = null, isNew = false, data = {}, osebaId = 0 }) {
+  if (!dbManager.isDbReady()) {
+    throw new Error('Podatkovna baza ni povezana.');
+  }
+  const source = getSourceById(sourceId);
+  if (!source) throw new Error(`Vir nastavitev "${sourceId}" ne obstaja.`);
+  const kind = getMobileRecordKind(source);
+  if (!kind) throw new Error(`Vir "${source.tableName}" ni tabela MOBILE ali MOBILE_SETUP.`);
+
+  const dbOpts = { db: source.dbAlias, skipAudit: true };
+  const qualified = buildQualifiedTable(source.schemaOwner, source.tableName);
+  const pkCol = kind === 'MOBILE' ? 'MOBILE_ID' : 'MOBILE_SETUP_ID';
+  const payload = data && typeof data === 'object' ? data : {};
+
+  const parsedId = toNullableIntVal(payload[pkCol]);
+  const naziv = String(payload.NAZIV || '').trim();
+  if (parsedId === null || parsedId < 0) {
+    throw new Error(`Šifra (${pkCol}) mora biti število >= 0.`);
+  }
+  if (!naziv) {
+    throw new Error('Polje NAZIV je obvezno.');
+  }
+  if (naziv.length > 80) {
+    throw new Error('Polje NAZIV sme imeti največ 80 znakov.');
+  }
+
+  const parsedOrigId = isNew ? null : toNullableIntVal(origId);
+  const isEdit = !isNew && parsedOrigId !== null && parsedOrigId >= 0;
+
+  if (!isEdit || parsedOrigId !== parsedId) {
+    const existing = await queryRunner.query(
+      `SELECT ${pkCol} AS ID FROM ${qualified} WHERE ${pkCol} = :id`,
+      { id: parsedId },
+      dbOpts
+    );
+    if (existing.length > 0) {
+      throw new Error(`Zapis ${pkCol}=${parsedId} v tabeli ${source.tableName} že obstaja.`);
+    }
+  }
+
+  let beforeRow = null;
+  if (isEdit) {
+    const beforeRows = await queryRunner.query(
+      `SELECT * FROM ${qualified} WHERE ${pkCol} = :origId`,
+      { origId: parsedOrigId },
+      dbOpts
+    ).catch(() => []);
+    beforeRow = beforeRows[0] || null;
+  }
+
+  if (kind === 'MOBILE') {
+    const values = {
+      MOBILE_ID: parsedId,
+      NAZIV: cleanStrVal(payload.NAZIV, 80),
+      MOBILE_SETUP_ID: toNullableIntVal(payload.MOBILE_SETUP_ID),
+      POSPRINTER_ID: toNullableIntVal(payload.POSPRINTER_ID),
+      OPOMBA: cleanStrVal(payload.OPOMBA, 200),
+      AKTIVNOST: cleanFlagVal(payload.AKTIVNOST, 1, 'A')
+    };
+    const includeKomanda = (beforeRow && Object.prototype.hasOwnProperty.call(beforeRow, 'KOMANDA'))
+      || Boolean(payload._hasKomanda);
+    if (includeKomanda) {
+      values.KOMANDA = cleanStrVal(payload.KOMANDA, 200);
+    }
+
+    if (isEdit) {
+      const cols = Object.keys(values);
+      await queryRunner.execute(
+        `UPDATE ${qualified}
+         SET ${cols.map((c) => `${c} = :${c}`).join(', ')}
+         WHERE MOBILE_ID = :origId`,
+        { ...values, origId: parsedOrigId },
+        dbOpts
+      );
+    } else {
+      const insertVals = { ...values, MOBINI: JSON.stringify({ mobini: [] }, null, 2) };
+      const cols = Object.keys(insertVals);
+      await queryRunner.execute(
+        `INSERT INTO ${qualified} (${cols.join(', ')})
+         VALUES (${cols.map((c) => `:${c}`).join(', ')})`,
+        insertVals,
+        dbOpts
+      );
+    }
+
+    if (isEdit && typeof kronologijaService.logDetailedDiff === 'function') {
+      await kronologijaService.logDetailedDiff({
+        osebaId: Number(osebaId || 0),
+        prefix: `[RosUtils MOBILE] EDIT #${parsedId} (${values.NAZIV})`,
+        beforeRow,
+        afterRow: values,
+        priorityFields: ['NAZIV', 'MOBILE_SETUP_ID', 'POSPRINTER_ID', 'AKTIVNOST', 'OPOMBA', 'KOMANDA'],
+        force: true
+      }).catch(() => {});
+    } else {
+      await kronologijaService.logKronologija({
+        osebaId: Number(osebaId || 0),
+        opis: `[RosUtils MOBILE] ${isEdit ? 'Posodobljena' : 'Nova'} naprava #${parsedId} (${values.NAZIV})`,
+        force: true
+      }).catch(() => {});
+    }
+
+    return {
+      ok: true,
+      kind,
+      id: parsedId,
+      summary: `Naprava [${parsedId}] ${values.NAZIV} uspešno ${isEdit ? 'posodobljena' : 'dodana'}.`
+    };
+  }
+
+  // MOBILE_SETUP
+  const values = {
+    MOBILE_SETUP_ID: parsedId,
+    NAZIV: cleanStrVal(payload.NAZIV, 80),
+    TOCILNICA_ID: toNullableIntVal(payload.TOCILNICA_ID),
+    KUHINJA_ID: toNullableIntVal(payload.KUHINJA_ID),
+    TIPKE_POS_ID: toNullableIntVal(payload.TIPKE_POS_ID),
+    F_POS_ID: toNullableIntVal(payload.F_POS_ID) ?? 0,
+    F_POSLOVNI_PROSTOR_ID: toNullableIntVal(payload.F_POSLOVNI_PROSTOR_ID) ?? 0,
+    FISKALIZACIJA: toNullableIntVal(payload.FISKALIZACIJA),
+    FIRMA: cleanStrVal(payload.FIRMA, 15),
+    DAVCNA_ZAFURS: cleanStrVal(payload.DAVCNA_ZAFURS, 25),
+    ZOI_LOKALNO: cleanFlagVal(payload.ZOI_LOKALNO, 1, null),
+    HIS_DESTINACIJA: toNullableIntVal(payload.HIS_DESTINACIJA),
+    HIS_OBRAT: toNullableIntVal(payload.HIS_OBRAT),
+    NAZIVPODJETJA: cleanStrVal(payload.NAZIVPODJETJA, 30),
+    NASLOVPODJETJA: cleanStrVal(payload.NASLOVPODJETJA, 30),
+    DDVPODJETJA: cleanStrVal(payload.DDVPODJETJA, 25),
+    NAZIVPRODAJNEGAMESTA: cleanStrVal(payload.NAZIVPRODAJNEGAMESTA, 30),
+    NAZIVSTREGELVASJE: cleanStrVal(payload.NAZIVSTREGELVASJE, 30),
+    NAZIVZAHVALA1: cleanStrVal(payload.NAZIVZAHVALA1, 30),
+    NAZIVZAHVALA2: cleanStrVal(payload.NAZIVZAHVALA2, 30),
+    NAZIVZAHVALA3: cleanStrVal(payload.NAZIVZAHVALA3, 30),
+    NAZIVZAHVALA4: cleanStrVal(payload.NAZIVZAHVALA4, 30),
+    CERTIFIKAT: cleanStrVal(payload.CERTIFIKAT, 25),
+    HTSTYLENAME: cleanStrVal(payload.HTSTYLENAME, 10),
+    HTCOLOR: cleanFlagVal(payload.HTCOLOR, 1, null),
+    VNOSPOGRINJKOV: cleanFlagVal(payload.VNOSPOGRINJKOV, 1, null),
+    OBRATPRODAJNEGAMESTA: cleanStrVal(payload.OBRATPRODAJNEGAMESTA, 30),
+    NASLOVPRODAJNEGA: cleanStrVal(payload.NASLOVPRODAJNEGA, 30),
+    POPUST99: cleanFlagVal(payload.POPUST99, 1, 'D'),
+    POPUSTLOJALNOST: cleanFlagVal(payload.POPUSTLOJALNOST, 1, null),
+    KKARTICEVPLACILIH: cleanFlagVal(payload.KKARTICEVPLACILIH, 1, null),
+    POPUSTIZPIS: cleanFlagVal(payload.POPUSTIZPIS, 1, 'D'),
+    NFCPRIJAVA: cleanFlagVal(payload.NFCPRIJAVA, 1, null)
+  };
+  const includeSetTisk = (beforeRow && Object.prototype.hasOwnProperty.call(beforeRow, 'SET_TISKALNIKOV'))
+    || Boolean(payload._hasSetTiskalnikov);
+  if (includeSetTisk) {
+    values.SET_TISKALNIKOV = toNullableIntVal(payload.SET_TISKALNIKOV) ?? 1;
+  }
+
+  if (isEdit) {
+    const cols = Object.keys(values);
+    await queryRunner.execute(
+      `UPDATE ${qualified}
+       SET ${cols.map((c) => `${c} = :${c}`).join(', ')}
+       WHERE MOBILE_SETUP_ID = :origId`,
+      { ...values, origId: parsedOrigId },
+      dbOpts
+    );
+  } else {
+    const insertVals = { ...values, MOBINI: JSON.stringify({ mobini: [] }, null, 2) };
+    const cols = Object.keys(insertVals);
+    await queryRunner.execute(
+      `INSERT INTO ${qualified} (${cols.join(', ')})
+       VALUES (${cols.map((c) => `:${c}`).join(', ')})`,
+      insertVals,
+      dbOpts
+    );
+  }
+
+  if (isEdit && typeof kronologijaService.logDetailedDiff === 'function') {
+    await kronologijaService.logDetailedDiff({
+      osebaId: Number(osebaId || 0),
+      prefix: `[RosUtils MOBILE_SETUP] EDIT #${parsedId} (${values.NAZIV})`,
+      beforeRow,
+      afterRow: values,
+      priorityFields: ['NAZIV', 'TOCILNICA_ID', 'KUHINJA_ID', 'TIPKE_POS_ID', 'FIRMA', 'FISKALIZACIJA'],
+      force: true
+    }).catch(() => {});
+  } else {
+    await kronologijaService.logKronologija({
+      osebaId: Number(osebaId || 0),
+      opis: `[RosUtils MOBILE_SETUP] ${isEdit ? 'Posodobljeno' : 'Novo'} prodajno mesto #${parsedId} (${values.NAZIV})`,
+      force: true
+    }).catch(() => {});
+  }
+
+  return {
+    ok: true,
+    kind,
+    id: parsedId,
+    summary: `Prodajno mesto [${parsedId}] ${values.NAZIV} uspešno ${isEdit ? 'posodobljeno' : 'dodano'}.`
+  };
+}
+
+/**
+ * Enotni F2 lookup za polja v MOBILE_SETUP / MOBILE (STR_MESTO, FIRME, MOBILE_SETUP, POSPRINTER).
+ */
+async function lookupMobileRefs({ sourceId, kind, q = '' }) {
+  const source = sourceId ? getSourceById(sourceId) : null;
+  const dbAlias = source?.dbAlias || 'GASTRO';
+  if (!dbManager.isDbReady()) return [];
+  const dbOpts = { db: dbAlias, skipAudit: true };
+  const dialect = dbManager.getActiveDialect(dbAlias);
+  const cv = (expr, len = 30) => (typeof dialect?.castVarchar === 'function' ? dialect.castVarchar(expr, len) : `CAST(${expr} AS VARCHAR(${len}))`);
+  const cleanQ = String(q || '').trim();
+  const qLike = cleanQ ? `%${cleanQ.toUpperCase()}%` : null;
+  const k = String(kind || '').trim().toLowerCase();
+
+  if (k === 'strm') {
+    const sql = qLike
+      ? `SELECT STR_MESTO_ID AS ID, NAZIV, COALESCE(MESTO, '') AS EXTRA
+         FROM STR_MESTO
+         WHERE UPPER(NAZIV) LIKE :qLike OR ${cv('STR_MESTO_ID', 30)} LIKE :qLike
+         ORDER BY STR_MESTO_ID ASC`
+      : `SELECT STR_MESTO_ID AS ID, NAZIV, COALESCE(MESTO, '') AS EXTRA
+         FROM STR_MESTO
+         ORDER BY STR_MESTO_ID ASC`;
+    return (await queryRunner.query(sql, qLike ? { qLike } : {}, dbOpts)).slice(0, 150);
+  }
+  if (k === 'firma' || k === 'firme') {
+    const sql = qLike
+      ? `SELECT FIRMA AS ID, NAZIV, COALESCE(MESTO, '') AS EXTRA
+         FROM FIRME
+         WHERE UPPER(FIRMA) LIKE :qLike OR UPPER(NAZIV) LIKE :qLike
+         ORDER BY FIRMA ASC`
+      : `SELECT FIRMA AS ID, NAZIV, COALESCE(MESTO, '') AS EXTRA
+         FROM FIRME
+         ORDER BY FIRMA ASC`;
+    return (await queryRunner.query(sql, qLike ? { qLike } : {}, dbOpts)).slice(0, 150);
+  }
+  if (k === 'mobile-setup') {
+    const sql = qLike
+      ? `SELECT MOBILE_SETUP_ID AS ID, NAZIV, COALESCE(FIRMA, '') AS EXTRA
+         FROM MOBILE_SETUP
+         WHERE UPPER(COALESCE(NAZIV, '')) LIKE :qLike OR ${cv('MOBILE_SETUP_ID', 30)} LIKE :qLike
+         ORDER BY MOBILE_SETUP_ID ASC`
+      : `SELECT MOBILE_SETUP_ID AS ID, NAZIV, COALESCE(FIRMA, '') AS EXTRA
+         FROM MOBILE_SETUP
+         ORDER BY MOBILE_SETUP_ID ASC`;
+    return (await queryRunner.query(sql, qLike ? { qLike } : {}, dbOpts)).slice(0, 150);
+  }
+  if (k === 'pos-printer') {
+    const sql = qLike
+      ? `SELECT POSPRINTER_ID AS ID, COALESCE(LOKACIJA, '') AS NAZIV, COALESCE(OPOMBA, '') AS EXTRA
+         FROM POSPRINTER
+         WHERE UPPER(COALESCE(LOKACIJA, '')) LIKE :qLike OR ${cv('POSPRINTER_ID', 30)} LIKE :qLike
+         ORDER BY POSPRINTER_ID ASC`
+      : `SELECT POSPRINTER_ID AS ID, COALESCE(LOKACIJA, '') AS NAZIV, COALESCE(OPOMBA, '') AS EXTRA
+         FROM POSPRINTER
+         ORDER BY POSPRINTER_ID ASC`;
+    return (await queryRunner.query(sql, qLike ? { qLike } : {}, dbOpts)).slice(0, 150);
+  }
+  return [];
+}
+
 module.exports = {
   listSources,
   getSourceById,
@@ -1034,5 +1525,8 @@ module.exports = {
   readRawMobiniJson,
   previewRawMobiniJson,
   saveRawMobiniJson,
-  discoverIniTablesOnAlias
+  discoverIniTablesOnAlias,
+  readMobileRecord,
+  saveMobileRecord,
+  lookupMobileRefs
 };

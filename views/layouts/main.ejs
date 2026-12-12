@@ -129,6 +129,16 @@
 
           <div class="pt-3 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Administracija</div>
 
+          <% if (currentUser && (currentUser.isAdmin || currentUser.isXXL)) { %>
+            <a
+              href="/admin/ai-pravila"
+              class="flex items-center gap-2 px-2.5 py-2 rounded-lg font-medium transition <%= currentPath.startsWith('/admin/ai-pravila') ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' %>"
+            >
+              <span>🤖</span>
+              <span>AI Pravila</span>
+            </a>
+          <% } %>
+
           <a
             href="/setup"
             class="flex items-center gap-2 px-2.5 py-2 rounded-lg font-medium transition <%= currentPath.startsWith('/setup') ? 'bg-indigo-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300' %>"
@@ -180,6 +190,7 @@
   </div>
 
   <%- include('partials/uiDialogs') %>
+  <%- include('partials/sharedF2LookupModal') %>
   <script defer src="/vendor/ros-dirty-guard.js"></script>
   <% if (currentUser) { %>
     <script src="/ai-assets/ros-ai-widget.js"></script>

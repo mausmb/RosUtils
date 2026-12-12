@@ -220,13 +220,42 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
 
   // AI Pomočnik (@ros/ai-assistant) z Gemini Function Calling orodji in dinamično izbiro modela
   const tools = createRosUtilsTools();
+  const rosUtilsWizardConfig = {
+    appCode: 'ROSUTILS',
+    appName: 'RosUtils AI & Diagnostika',
+    screens: [
+      { id: 'kronologija', match: /^\/kronologija/i, title: 'Kronologija aktivnosti', hint: 'Uporabnik pregleduje kronologijo in išče zapise po operaterjih ali opisih.', defaultFilterColumn: 'Opis' },
+      { id: 'sql', match: /^\/sql/i, title: 'SQL Read-Only konzola', hint: 'Uporabnik izvaja SELECT poizvedbe in shranjene SQL poglede.', defaultFilterColumn: 'Naziv' },
+      { id: 'nastavitve', match: /^\/nastavitve/i, title: 'Nastavitve (*INI / MOBINI)', hint: 'Uporabnik pregleduje ali ureja INI nastavitve aplikacij.', defaultFilterColumn: 'Parameter' }
+    ],
+    flows: []
+  };
+  const requireRosUtilsAdmin = (req, res, next) => {
+    const u = req.session?.user;
+    if (u && (u.isAdmin || u.isXXL)) return next();
+    return res.status(403).send('Dostop do AI pravil je dovoljen samo skrbnikom.');
+  };
+  app.use(
+    '/admin/ai-pravila',
+    requireRosUtilsAdmin,
+    rosAiAssistant.createSharedAiAdminRoutes({
+      appCode: 'ROSUTILS',
+      appTitle: 'RosUtils AI & Diagnostika',
+      basePath: '/admin/ai-pravila',
+      db: getRoleAliases().authDbAlias || 'DBRECEPC',
+      systemPrompt: () => buildRosUtilsSystemPrompt(),
+      wizardConfig: rosUtilsWizardConfig,
+      getTools: () => tools
+    })
+  );
+
   app.use(
     '/ai',
     rosAiAssistant.createAiRoutes({
       appName: 'ros-utils',
       defaultEnabled: true,
       getConfig: () => getEffectiveRosUtilsConfig(),
-      systemPrompt: () => buildRosUtilsSystemPrompt(),
+      systemPrompt: () => rosAiAssistant.aiRulesService.resolveSystemPrompt('ROSUTILS', buildRosUtilsSystemPrompt()),
       getTools: () => tools,
       logTurn: async ({ user, inputType, prompt, toolLogs }) => {
         const toolSummary = toolLogs.map((t) => t.name).join(',');

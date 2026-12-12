@@ -13,6 +13,7 @@ if (!process.env.NLS_LANG) {
 
 const { initRosUtilsConfig, APP_ROOT } = require('./config/bootConfig');
 const { localConfig, dbManager, readinessService } = require('@ros/core');
+const rosAiAssistant = require('@ros/ai-assistant');
 const { createApp } = require('./app');
 
 // V prenosnem (Zero-Install) paketu najprej preveri priloženi runtime/instantclient_19_24
@@ -43,6 +44,7 @@ async function start() {
     readinessService.setPhase('CONNECTING_DB', 'Povezovanje z bazo podatkov (Oracle / MS SQL)...');
     try {
       await dbManager.initPools(true);
+      await rosAiAssistant.aiRulesService.loadRulesForApp('ROSUTILS').catch(() => {});
       const statuses = dbManager.getPoolStatus();
       console.log(
         `[ROSUTILS] DB povezave (${dbManager.getDbType()}): ` +

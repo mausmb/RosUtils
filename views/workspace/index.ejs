@@ -70,7 +70,11 @@
 
   <!-- VSEBINA AKTIVNEGA ZAVIHKA -->
   <template x-if="activeTab">
-    <div class="flex-1 flex flex-col min-h-0 gap-2.5">
+    <div
+      x-ref="workspaceSplitContainer"
+      class="flex-1 flex flex-col min-h-0"
+      :class="activeTab.type === 'sql' ? 'gap-0' : 'gap-2.5'"
+    >
       <!-- 1. NAČIN: KRONOLOGIJA (KRONOLOGIJA / NAROC_KRONOLOGIJA) -->
       <template x-if="activeTab.type === 'krono'">
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2.5 shrink-0">
@@ -234,8 +238,12 @@
 
       <!-- 2. NAČIN: READ-ONLY SQL INTERPRETER (SAMO SELECT!) -->
       <template x-if="activeTab.type === 'sql'">
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 space-y-2 shrink-0">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div
+          class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 flex flex-col gap-2 min-h-[135px] overflow-hidden"
+          :class="isResizingSql ? '' : 'transition-[flex-basis] duration-200 ease-out'"
+          :style="'flex: 0 0 ' + (activeTab.sqlSplitPct || 67) + '%; max-height: 84%;'"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-[11px]">
                 🔒 READ-ONLY (`SELECT` ONLY)
@@ -268,7 +276,7 @@
               </select>
             </div>
 
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 x-show="detectedActiveSqlParams.length > 0"
@@ -300,18 +308,84 @@
               >
                 📚 + Kot predloga
               </button>
+
+              <!-- RAZMERJE SQL / GRID + SAMODEJNI PREKLOP -->
+              <div class="inline-flex items-center rounded-lg border border-slate-300 bg-slate-50 p-0.5 text-[11px] font-semibold">
+                <button
+                  type="button"
+                  @click="setSqlSplit(67)"
+                  class="px-2 py-1 rounded-md transition"
+                  :class="(activeTab.sqlSplitPct || 67) >= 60 ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'"
+                  title="Večje SQL okno (2/3 SQL, 1/3 rezultati)"
+                >
+                  SQL 2/3
+                </button>
+                <button
+                  type="button"
+                  @click="setSqlSplit(50)"
+                  class="px-2 py-1 rounded-md transition"
+                  :class="(activeTab.sqlSplitPct || 67) > 40 && (activeTab.sqlSplitPct || 67) < 60 ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'"
+                  title="Enakomerna delitev (50% SQL, 50% rezultati)"
+                >
+                  50/50
+                </button>
+                <button
+                  type="button"
+                  @click="setSqlSplit(33)"
+                  class="px-2 py-1 rounded-md transition"
+                  :class="(activeTab.sqlSplitPct || 67) <= 40 ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-200'"
+                  title="Večja tabela rezultatov (1/3 SQL, 2/3 rezultati)"
+                >
+                  Grid 2/3
+                </button>
+              </div>
+              <button
+                type="button"
+                @click="toggleSqlAutoSplit()"
+                class="px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition"
+                :class="sqlAutoSplit ? 'bg-indigo-50 border-indigo-300 text-indigo-800 hover:bg-indigo-100' : 'bg-white border-slate-300 text-slate-500 hover:bg-slate-100'"
+                :title="sqlAutoSplit ? 'Samodejni preklop VKLOPLJEN: 2/3 SQL med pisanjem, 1/3 SQL (2/3 rezultati) po izvedbi SELECT' : 'Samodejni preklop IZKLOPLJEN: razmerje nastavljate samo ročno z gumbi ali drsnikom'"
+              >
+                ⚡ Auto
+              </button>
             </div>
           </div>
 
           <textarea
             x-model="activeTab.sql"
-            rows="6"
+            @focus="onSqlEditorFocus()"
+            @input="onSqlEditorInput()"
             spellcheck="false"
             placeholder="Vpišite bralni SELECT stavek (npr. SELECT * FROM NAROCZ_VR WHERE NAROCZ_ID = 1000) — ukazi DELETE, UPDATE, INSERT in DROP so strogo blokirani!"
-            class="w-full font-mono text-xs bg-slate-900 text-emerald-300 rounded-lg p-3 border border-slate-700 focus:border-indigo-500 focus:outline-none leading-relaxed"
+            class="w-full flex-1 min-h-0 resize-none font-mono text-xs bg-slate-900 text-emerald-300 rounded-lg p-3 border border-slate-700 focus:border-indigo-500 focus:outline-none leading-relaxed"
           ></textarea>
         </div>
       </template>
+
+      <!-- DRSNIK ZA PRILAGAJANJE VIŠINE SQL OKNA IN REZULTATOV -->
+      <template x-if="activeTab.type === 'sql'">
+        <div
+          @mousedown.prevent="startSqlResize($event)"
+          @touchstart.prevent="startSqlResize($event)"
+          @dblclick="toggleSqlSplitQuick()"
+          class="h-3.5 shrink-0 cursor-row-resize select-none flex items-center justify-center group relative"
+          title="Povleci gor/dol za spremembo razmerja med SQL oknom in rezultati · Dvojni klik za hiter preklop 2/3 ↔ 1/3"
+        >
+          <div
+            class="h-1 rounded-full transition-all"
+            :class="isResizingSql ? 'w-28 bg-indigo-600' : 'w-16 bg-slate-300 group-hover:w-24 group-hover:bg-indigo-500'"
+          ></div>
+          <span
+            x-show="isResizingSql"
+            x-cloak
+            class="absolute right-2 px-1.5 py-0.5 rounded bg-slate-800 text-white font-mono text-[10px] shadow"
+            x-text="'SQL ' + Math.round(activeTab.sqlSplitPct || 67) + '% · Grid ' + Math.round(100 - (activeTab.sqlSplitPct || 67)) + '%'"
+          ></span>
+        </div>
+      </template>
+
+      <!-- SPODNJI DEL: NAPAKA + STATUS + TABELA REZULTATOV -->
+      <div class="flex-1 flex flex-col min-h-0 gap-2">
 
       <!-- OPOZORILO / NAPAKA ZAVIHKA -->
       <template x-if="activeTab.error">
@@ -397,6 +471,7 @@
             </table>
           </template>
         </div>
+      </div>
       </div>
     </div>
   </template>
@@ -771,6 +846,10 @@
       templateDialog: { open: false, kategorija: 'Po meri', naziv: '', opis: '', dbAlias: 'GASTRO', sql: '' },
       osebaModal: { open: false, q: '', items: [] },
       sqlParamModal: { open: false, items: [] },
+      sqlAutoSplit: (function () {
+        try { return localStorage.getItem('rosutils_sql_auto_split') !== '0'; } catch (_) { return true; }
+      })(),
+      isResizingSql: false,
 
       get activeTab() {
         return this.tabs.find((t) => t.id === this.activeTabId) || this.tabs[0] || null;
@@ -861,6 +940,11 @@
               sTab.rowCount = eff.result.rowCount ?? 0;
               sTab.durationMs = eff.result.durationMs ?? null;
               sTab.truncated = Boolean(eff.result.truncated);
+              if (self.sqlAutoSplit && sTab.rows.length > 0 && !sTab.error) {
+                sTab.sqlSplitPct = 33;
+              }
+            } else if (self.sqlAutoSplit) {
+              sTab.sqlSplitPct = 67;
             }
             self.activeTabId = sTab.id;
           } else if (eff.type === 'SAVED_QUERIES_REFRESH') {
@@ -910,6 +994,7 @@
           dbAlias: initialAlias || '<%= roles.primaryDataDbAlias %>',
           maxRows: 500,
           sql: initialSql || 'SELECT\n  GL.NAROCZ_ID,\n  VR.NAROCZVR_AI,\n  VR.NIVO4_ID,\n  VR.NAZIV,\n  VR.KOLICINA,\n  VR.STATUS_NAROCILA\nFROM NAROCZ_GL GL\nINNER JOIN NAROCZ_VR VR ON VR.NAROCZ_ID = GL.NAROCZ_ID\nWHERE GL.NAROCZ_ID = :narocz_id\nORDER BY VR.NAROCZVR_AI DESC',
+          sqlSplitPct: 67,
           paramMemory: {},
           loading: false,
           error: '',
@@ -938,6 +1023,72 @@
         if (this.activeTab.type === 'krono') this.runKronologijaSearch(false);
         else if (this.sqlParamModal.open) this.confirmSqlParamDialog();
         else this.onRunSqlRequested();
+      },
+
+      setSqlSplit(pct) {
+        if (!this.activeTab || this.activeTab.type !== 'sql') return;
+        const clamped = Math.max(18, Math.min(82, Math.round(Number(pct) || 67)));
+        this.activeTab.sqlSplitPct = clamped;
+      },
+
+      toggleSqlSplitQuick() {
+        if (!this.activeTab || this.activeTab.type !== 'sql') return;
+        const cur = Number(this.activeTab.sqlSplitPct || 67);
+        this.activeTab.sqlSplitPct = cur >= 50 ? 33 : 67;
+      },
+
+      toggleSqlAutoSplit() {
+        this.sqlAutoSplit = !this.sqlAutoSplit;
+        try { localStorage.setItem('rosutils_sql_auto_split', this.sqlAutoSplit ? '1' : '0'); } catch (_) {}
+      },
+
+      onSqlEditorFocus() {
+        if (!this.sqlAutoSplit || !this.activeTab || this.activeTab.type !== 'sql') return;
+        if (Number(this.activeTab.sqlSplitPct || 67) <= 45) {
+          this.activeTab.sqlSplitPct = 67;
+        }
+      },
+
+      onSqlEditorInput() {
+        if (!this.sqlAutoSplit || !this.activeTab || this.activeTab.type !== 'sql') return;
+        if (Number(this.activeTab.sqlSplitPct || 67) <= 45) {
+          this.activeTab.sqlSplitPct = 67;
+        }
+      },
+
+      startSqlResize(ev) {
+        const container = this.$refs.workspaceSplitContainer;
+        if (!container || !this.activeTab || this.activeTab.type !== 'sql') return;
+        const rect = container.getBoundingClientRect();
+        if (!rect.height || rect.height < 120) return;
+
+        const self = this;
+        const tab = this.activeTab;
+        this.isResizingSql = true;
+        document.body.style.cursor = 'row-resize';
+        document.body.style.userSelect = 'none';
+
+        const onMove = function (e) {
+          const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+          const relY = clientY - rect.top;
+          const pct = Math.round((relY / rect.height) * 100);
+          tab.sqlSplitPct = Math.max(18, Math.min(82, pct));
+        };
+
+        const onUp = function () {
+          self.isResizingSql = false;
+          document.body.style.cursor = '';
+          document.body.style.userSelect = '';
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          window.removeEventListener('touchmove', onMove);
+          window.removeEventListener('touchend', onUp);
+        };
+
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        window.addEventListener('touchmove', onMove, { passive: true });
+        window.addEventListener('touchend', onUp);
       },
 
       placeholderForParamType(type) {
@@ -1172,6 +1323,9 @@
           tab.rowCount = d.rowCount ?? 0;
           tab.durationMs = d.durationMs ?? 0;
           tab.truncated = Boolean(d.truncated);
+          if (this.sqlAutoSplit) {
+            tab.sqlSplitPct = 33;
+          }
         } catch (err) {
           tab.error = err.message;
         } finally {
@@ -1185,6 +1339,7 @@
         this.activeTab.sql = tpl.sql;
         if (tpl.dbAlias) this.activeTab.dbAlias = tpl.dbAlias;
         this.activeTab.title = 'SQL: ' + tpl.naziv.slice(0, 22);
+        if (this.sqlAutoSplit) this.activeTab.sqlSplitPct = 67;
       },
 
       openTemplateInNewSqlTab(tpl) {

@@ -42,6 +42,26 @@
         </div>
         <button
           type="button"
+          x-show="isMobileTableSource"
+          x-cloak
+          @click="openMobileRecordModal(false)"
+          class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm"
+          :title="mobileTableKind === 'MOBILE' ? 'Uredi ostala polja naprave (MOBILE: naziv, prodajno mesto, tiskalnik, aktivnost, opomba, komanda)' : 'Uredi ostala polja prodajnega mesta (MOBILE_SETUP: točilnica, kuhinja, FURS, glava računa, popusti...)'"
+        >
+          ✏️ <span x-text="mobileTableKind === 'MOBILE' ? 'Uredi napravo (MOBILE)' : 'Uredi PM (MOBILE_SETUP)'"></span>
+        </button>
+        <button
+          type="button"
+          x-show="isMobileTableSource"
+          x-cloak
+          @click="openMobileRecordModal(true)"
+          class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-semibold transition"
+          :title="mobileTableKind === 'MOBILE' ? 'Dodaj novo mobilno napravo v tabelo MOBILE' : 'Dodaj novo prodajno mesto v tabelo MOBILE_SETUP'"
+        >
+          ➕ <span x-text="mobileTableKind === 'MOBILE' ? 'Nova naprava' : 'Novo PM'"></span>
+        </button>
+        <button
+          type="button"
           @click="openNewParamModal()"
           class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
         >
@@ -89,15 +109,27 @@
 
       <div class="md:col-span-3" x-show="selectedSourceId !== 'ALL'">
         <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Profil (`SETUP_ID` / Prodajno mesto / Naprava)</label>
-        <select
-          x-model="selectedProfileId"
-          @change="loadParameters(); if (isMobiniSource && viewMode === 'json') loadRawMobiniJson()"
-          class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:border-indigo-500 focus:outline-none"
-        >
-          <template x-for="p in profiles" :key="p.id">
-            <option :value="p.id" x-text="p.label"></option>
-          </template>
-        </select>
+        <div class="flex gap-1">
+          <select
+            x-model="selectedProfileId"
+            @change="loadParameters(); if (isMobiniSource && viewMode === 'json') loadRawMobiniJson()"
+            class="flex-1 min-w-0 text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:border-indigo-500 focus:outline-none"
+          >
+            <template x-for="p in profiles" :key="p.id">
+              <option :value="p.id" x-text="p.label"></option>
+            </template>
+          </select>
+          <button
+            type="button"
+            x-show="isMobileTableSource"
+            x-cloak
+            @click="openMobileRecordModal(false)"
+            class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 border border-indigo-300 text-indigo-800 hover:text-white text-xs font-semibold transition shrink-0"
+            title="Uredi ostala polja izbranega zapisa (poleg MOBINI)"
+          >
+            ✏️ Uredi
+          </button>
+        </div>
       </div>
 
       <div class="md:col-span-2" x-show="currentSource && currentSource.clobColumns && currentSource.clobColumns.length > 1">
@@ -519,6 +551,421 @@
       </div>
     </div>
   </div>
+
+  <!-- MODAL: UREJANJE OSTALIH POLJ TABEL MOBILE IN MOBILE_SETUP (USKLAJENO S ŠIFRANTI) -->
+  <div
+    x-show="mobileRecordModal.open"
+    x-cloak
+    @keydown.escape.window="onMobileRecordEscape()"
+    class="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4"
+  >
+    <div
+      class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-h-[92vh] flex flex-col overflow-hidden"
+      :class="mobileRecordModal.kind === 'MOBILE_SETUP' ? 'max-w-5xl' : 'max-w-2xl'"
+      @click.away="mobileRecordModal.open = false"
+    >
+      <!-- GLAVA MODALA -->
+      <div class="px-5 py-3 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <span x-text="mobileRecordModal.kind === 'MOBILE' ? '📱' : '🏪'"></span>
+            <span x-text="mobileRecordModal.isNew
+              ? (mobileRecordModal.kind === 'MOBILE' ? 'Nova mobilna naprava (MOBILE)' : 'Novo prodajno mesto (MOBILE_SETUP)')
+              : (mobileRecordModal.kind === 'MOBILE'
+                ? 'Urejanje naprave MOBILE #' + (mobileRecordModal.record.MOBILE_ID ?? '')
+                : 'Urejanje prodajnega mesta MOBILE_SETUP #' + (mobileRecordModal.record.MOBILE_SETUP_ID ?? ''))"></span>
+          </h2>
+          <p class="text-[11px] text-slate-300">
+            Fizična polja tabele <code class="text-emerald-300" x-text="(currentSource?.dbAlias || 'GASTRO') + '.' + (mobileRecordModal.kind || '')"></code> — JSON nastavitve <code>MOBINI</code> ostanejo nespremenjene in se urejajo v glavnem pogledu.
+          </p>
+        </div>
+        <button type="button" @click="mobileRecordModal.open = false" class="text-slate-400 hover:text-white text-sm px-2 py-1 rounded hover:bg-slate-800">✕</button>
+      </div>
+
+      <!-- ZGORNJA AKCIJSKA VRSTICA (LEVO ZGORAJ PO UI STANDARDU) -->
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-start gap-2 shrink-0 text-xs">
+        <button
+          type="button"
+          :disabled="mobileRecordModal.loading || mobileRecordModal.saving"
+          @click="saveMobileRecordModal()"
+          class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold shadow-sm transition"
+        >
+          <span x-text="mobileRecordModal.saving ? 'Shranjujem...' : '✓ Shrani spremembe'"></span>
+        </button>
+        <button
+          type="button"
+          @click="mobileRecordModal.open = false"
+          class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold transition"
+        >
+          Prekliči
+        </button>
+        <span x-show="mobileRecordModal.loading" class="text-indigo-600 animate-pulse font-medium ml-2">Nalagam podatke iz baze...</span>
+      </div>
+
+      <!-- NAPAKA -->
+      <template x-if="mobileRecordModal.error">
+        <div class="mx-5 mt-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg px-3 py-2 text-xs font-medium shrink-0" x-text="'⚠️ ' + mobileRecordModal.error"></div>
+      </template>
+
+      <!-- VSEBINA OBRAZCA -->
+      <form @submit.prevent="saveMobileRecordModal()" class="p-5 overflow-y-auto flex-1 space-y-5 text-xs">
+
+        <!-- A) OBRAZEC ZA TABELO MOBILE (NAPRAVE) -->
+        <template x-if="mobileRecordModal.kind === 'MOBILE'">
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Naprava ID (`MOBILE_ID`) *</label>
+                <input
+                  type="number"
+                  x-model="mobileRecordModal.record.MOBILE_ID"
+                  required
+                  class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold bg-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div class="sm:col-span-6">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Naziv naprave (`NAZIV`) * (max 80)</label>
+                <input
+                  type="text"
+                  x-model="mobileRecordModal.record.NAZIV"
+                  maxlength="80"
+                  required
+                  class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:border-indigo-500 focus:outline-none"
+                />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Aktivnost (`AKTIVNOST`)</label>
+                <select
+                  x-model="mobileRecordModal.record.AKTIVNOST"
+                  class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:border-indigo-500 focus:outline-none"
+                >
+                  <option value="A">A — Aktivna naprava</option>
+                  <option value="N">N — Neaktivna naprava</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-6">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prodajno mesto (`MOBILE_SETUP_ID`, F2)</label>
+                <div class="flex gap-1">
+                  <input
+                    type="number"
+                    x-model="mobileRecordModal.record.MOBILE_SETUP_ID"
+                    x-ref="mobRecSetupId"
+                    @keydown.f2.prevent="openMobileRefF2('mobile-setup', 'MOBILE_SETUP_ID', 'SETUP_NAZIV', $refs.mobRecSetupId)"
+                    class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white"
+                  />
+                  <button
+                    type="button"
+                    @click="openMobileRefF2('mobile-setup', 'MOBILE_SETUP_ID', 'SETUP_NAZIV', $refs.mobRecSetupId)"
+                    class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-xs font-bold text-indigo-700"
+                    title="Iskalnik prodajnih mest (MOBILE_SETUP)"
+                  >F2</button>
+                  <input
+                    type="text"
+                    x-model="mobileRecordModal.record.SETUP_NAZIV"
+                    readonly
+                    placeholder="Naziv prodajnega mesta..."
+                    class="flex-1 min-w-0 border border-slate-200 bg-slate-50 rounded-lg px-2 py-1.5 text-xs text-slate-600"
+                  />
+                </div>
+              </div>
+
+              <div class="sm:col-span-6">
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">POS Tiskalnik (`POSPRINTER_ID`, F2)</label>
+                <div class="flex gap-1">
+                  <input
+                    type="number"
+                    x-model="mobileRecordModal.record.POSPRINTER_ID"
+                    x-ref="mobRecPrinterId"
+                    @keydown.f2.prevent="openMobileRefF2('pos-printer', 'POSPRINTER_ID', 'PRINTER_NAZIV', $refs.mobRecPrinterId)"
+                    class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white"
+                  />
+                  <button
+                    type="button"
+                    @click="openMobileRefF2('pos-printer', 'POSPRINTER_ID', 'PRINTER_NAZIV', $refs.mobRecPrinterId)"
+                    class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-xs font-bold text-indigo-700"
+                    title="Iskalnik POS tiskalnikov (POSPRINTER)"
+                  >F2</button>
+                  <input
+                    type="text"
+                    x-model="mobileRecordModal.record.PRINTER_NAZIV"
+                    readonly
+                    placeholder="Lokacija tiskalnika..."
+                    class="flex-1 min-w-0 border border-slate-200 bg-slate-50 rounded-lg px-2 py-1.5 text-xs text-slate-600"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Opomba (`OPOMBA`, max 200)</label>
+              <input
+                type="text"
+                x-model="mobileRecordModal.record.OPOMBA"
+                maxlength="200"
+                class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+
+            <div x-show="mobileRecordModal.extraCols.hasKomanda">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Komanda (`KOMANDA`)</label>
+              <input
+                type="text"
+                x-model="mobileRecordModal.record.KOMANDA"
+                maxlength="200"
+                placeholder="Opcijska komanda za napravo..."
+                class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white focus:border-indigo-500 focus:outline-none"
+              />
+            </div>
+          </div>
+        </template>
+
+        <!-- B) OBRAZEC ZA TABELO MOBILE_SETUP (PRODAJNA MESTA — 4 SKLOPI KOT V ŠIFRANTIH) -->
+        <template x-if="mobileRecordModal.kind === 'MOBILE_SETUP'">
+          <div class="space-y-5">
+            <!-- Sklop 1 -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1">1. Osnovni podatki &amp; STRM povezave</h4>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prodajno mesto ID *</label>
+                  <input type="number" x-model="mobileRecordModal.record.MOBILE_SETUP_ID" required
+                         class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold bg-white" />
+                </div>
+                <div class="md:col-span-5">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Naziv prodajnega mesta * (max 80)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIV" maxlength="80" required
+                         class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Firma (F2)</label>
+                  <div class="flex gap-1">
+                    <input type="text" x-model="mobileRecordModal.record.FIRMA" x-ref="msFirmaInp" maxlength="15"
+                           @keydown.f2.prevent="openMobileRefF2('firma', 'FIRMA', 'FIRMA_NAZIV', $refs.msFirmaInp)"
+                           class="w-20 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white" />
+                    <button type="button" @click="openMobileRefF2('firma', 'FIRMA', 'FIRMA_NAZIV', $refs.msFirmaInp)"
+                            class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-xs font-bold text-indigo-700">F2</button>
+                    <input type="text" x-model="mobileRecordModal.record.FIRMA_NAZIV" readonly placeholder="Naziv firme..."
+                           class="flex-1 min-w-0 border border-slate-200 bg-slate-50 rounded-lg px-2 py-1.5 text-xs text-slate-600" />
+                  </div>
+                </div>
+                <div class="md:col-span-2" x-show="mobileRecordModal.extraCols.hasSetTiskalnikov">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Set tiskalnikov</label>
+                  <input type="number" x-model="mobileRecordModal.record.SET_TISKALNIKOV"
+                         class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Točilnica STRM (`TOCILNICA_ID`, F2)</label>
+                  <div class="flex gap-1">
+                    <input type="number" x-model="mobileRecordModal.record.TOCILNICA_ID" x-ref="msTocInp"
+                           @keydown.f2.prevent="openMobileRefF2('strm', 'TOCILNICA_ID', 'TOCILNICA_NAZIV', $refs.msTocInp)"
+                           class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white" />
+                    <button type="button" @click="openMobileRefF2('strm', 'TOCILNICA_ID', 'TOCILNICA_NAZIV', $refs.msTocInp)"
+                            class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-xs font-bold text-indigo-700">F2</button>
+                    <input type="text" x-model="mobileRecordModal.record.TOCILNICA_NAZIV" readonly placeholder="STRM točilnice..."
+                           class="flex-1 min-w-0 border border-slate-200 bg-slate-50 rounded-lg px-2 py-1.5 text-xs text-slate-600" />
+                  </div>
+                </div>
+
+                <div class="md:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kuhinja STRM (`KUHINJA_ID`, F2)</label>
+                  <div class="flex gap-1">
+                    <input type="number" x-model="mobileRecordModal.record.KUHINJA_ID" x-ref="msKuhInp"
+                           @keydown.f2.prevent="openMobileRefF2('strm', 'KUHINJA_ID', 'KUHINJA_NAZIV', $refs.msKuhInp)"
+                           class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white" />
+                    <button type="button" @click="openMobileRefF2('strm', 'KUHINJA_ID', 'KUHINJA_NAZIV', $refs.msKuhInp)"
+                            class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-xs font-bold text-indigo-700">F2</button>
+                    <input type="text" x-model="mobileRecordModal.record.KUHINJA_NAZIV" readonly placeholder="STRM kuhinje..."
+                           class="flex-1 min-w-0 border border-slate-200 bg-slate-50 rounded-lg px-2 py-1.5 text-xs text-slate-600" />
+                  </div>
+                </div>
+
+                <div class="md:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hitre tipke STRM (`TIPKE_POS_ID`, F2)</label>
+                  <div class="flex gap-1">
+                    <input type="number" x-model="mobileRecordModal.record.TIPKE_POS_ID" x-ref="msTipInp"
+                           @keydown.f2.prevent="openMobileRefF2('strm', 'TIPKE_POS_ID', 'TIPKE_POS_NAZIV', $refs.msTipInp)"
+                           class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white" />
+                    <button type="button" @click="openMobileRefF2('strm', 'TIPKE_POS_ID', 'TIPKE_POS_NAZIV', $refs.msTipInp)"
+                            class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 border border-slate-300 text-xs font-bold text-indigo-700">F2</button>
+                    <input type="text" x-model="mobileRecordModal.record.TIPKE_POS_NAZIV" readonly placeholder="STRM hitrih tipk..."
+                           class="flex-1 min-w-0 border border-slate-200 bg-slate-50 rounded-lg px-2 py-1.5 text-xs text-slate-600" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sklop 2 -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1">2. FURS fiskalizacija &amp; HIS povezava</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3">
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fiskalizacija</label>
+                  <select x-model="mobileRecordModal.record.FISKALIZACIJA" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="1">1 — Da (FURS)</option>
+                    <option value="0">0 — Ne</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">F_POS_ID</label>
+                  <input type="number" x-model="mobileRecordModal.record.F_POS_ID" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">F_POSLOVNI_PROSTOR</label>
+                  <input type="number" x-model="mobileRecordModal.record.F_POSLOVNI_PROSTOR_ID" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Davčna za FURS (25)</label>
+                  <input type="text" x-model="mobileRecordModal.record.DAVCNA_ZAFURS" maxlength="25" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Certifikat (25)</label>
+                  <input type="text" x-model="mobileRecordModal.record.CERTIFIKAT" maxlength="25" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ZOI lokalno (D/N)</label>
+                  <select x-model="mobileRecordModal.record.ZOI_LOKALNO" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="">—</option>
+                    <option value="D">D — Da</option>
+                    <option value="N">N — Ne</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">HIS destinacija</label>
+                  <input type="number" x-model="mobileRecordModal.record.HIS_DESTINACIJA" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">HIS obrat</label>
+                  <input type="number" x-model="mobileRecordModal.record.HIS_OBRAT" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Sklop 3 -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1">3. Izpis glave računa, poslovne enote in zahvale</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3">
+                <div class="md:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Naziv podjetja (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIVPODJETJA" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Naslov podjetja (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NASLOVPODJETJA" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">DDV podjetja (25)</label>
+                  <input type="text" x-model="mobileRecordModal.record.DDVPODJETJA" maxlength="25" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Naziv PM na računu (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIVPRODAJNEGAMESTA" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">PE prodajnega mesta (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.OBRATPRODAJNEGAMESTA" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Naslov PE (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NASLOVPRODAJNEGA" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">»Stregel vas je« (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIVSTREGELVASJE" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zahvala 1 (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIVZAHVALA1" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zahvala 2 (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIVZAHVALA2" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zahvala 3 (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIVZAHVALA3" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Zahvala 4 (30)</label>
+                  <input type="text" x-model="mobileRecordModal.record.NAZIVZAHVALA4" maxlength="30" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Sklop 4 -->
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider border-b border-slate-200 pb-1">4. Barve/Stili, Popusti, Pogrinjki &amp; NFC prijava</h4>
+              <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">HT Style (10)</label>
+                  <input type="text" x-model="mobileRecordModal.record.HTSTYLENAME" maxlength="10" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-mono bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">HT Color (D/N)</label>
+                  <select x-model="mobileRecordModal.record.HTCOLOR" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="">—</option>
+                    <option value="D">D</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pogrinjki (D/N)</label>
+                  <select x-model="mobileRecordModal.record.VNOSPOGRINJKOV" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="">—</option>
+                    <option value="D">D</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Popust 99 (D/N)</label>
+                  <select x-model="mobileRecordModal.record.POPUST99" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="D">D</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Lojalnost (D/N)</label>
+                  <select x-model="mobileRecordModal.record.POPUSTLOJALNOST" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="">—</option>
+                    <option value="D">D</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kred. kart. (D/N)</label>
+                  <select x-model="mobileRecordModal.record.KKARTICEVPLACILIH" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="">—</option>
+                    <option value="D">D</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Izpis pop. (D/N)</label>
+                  <select x-model="mobileRecordModal.record.POPUSTIZPIS" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="D">D</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">NFC prijava (D/N)</label>
+                  <select x-model="mobileRecordModal.record.NFCPRIJAVA" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                    <option value="">—</option>
+                    <option value="D">D</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </form>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -559,6 +1006,17 @@
         preview: null,
         error: ''
       },
+      mobileRecordModal: {
+        open: false,
+        loading: false,
+        saving: false,
+        isNew: false,
+        kind: '',
+        origId: null,
+        record: {},
+        extraCols: { hasSetTiskalnikov: false, hasKomanda: false },
+        error: ''
+      },
 
       get activeSources() {
         return this.sources.filter((s) => s.active !== false);
@@ -568,6 +1026,15 @@
       },
       get isMobiniSource() {
         return Boolean(this.currentSource && this.currentSource.adapterType === 'JSON_CLOB_MOBINI');
+      },
+      get mobileTableKind() {
+        const tbl = String(this.currentSource?.tableName || '').toUpperCase();
+        if (tbl === 'MOBILE_SETUP') return 'MOBILE_SETUP';
+        if (tbl === 'MOBILE') return 'MOBILE';
+        return null;
+      },
+      get isMobileTableSource() {
+        return Boolean(this.mobileTableKind);
       },
 
       init() {
@@ -858,6 +1325,144 @@
         } catch (err) {
           this.editModal.error = err.message;
         }
+      },
+
+      onMobileRecordEscape() {
+        if (!this.mobileRecordModal.open) return;
+        if (document.querySelector('[data-ros-f2-open="1"]')) return;
+        this.mobileRecordModal.open = false;
+      },
+
+      async openMobileRecordModal(isNew) {
+        if (!this.isMobileTableSource) return;
+        this.mobileRecordModal = {
+          open: true,
+          loading: true,
+          saving: false,
+          isNew: Boolean(isNew),
+          kind: this.mobileTableKind,
+          origId: isNew ? null : Number(this.selectedProfileId ?? 0),
+          record: {},
+          extraCols: { hasSetTiskalnikov: false, hasKomanda: false },
+          error: ''
+        };
+        try {
+          const qs = new URLSearchParams({
+            sourceId: this.selectedSourceId,
+            profileId: String(this.selectedProfileId ?? 0),
+            isNew: isNew ? '1' : '0'
+          });
+          const r = await fetch('/nastavitve/api/mobile-record?' + qs.toString());
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || 'Napaka pri branju zapisa.');
+          this.mobileRecordModal.kind = d.kind;
+          this.mobileRecordModal.record = d.record || {};
+          this.mobileRecordModal.extraCols = d.extraCols || { hasSetTiskalnikov: false, hasKomanda: false };
+          if (!isNew) {
+            this.mobileRecordModal.origId = d.kind === 'MOBILE'
+              ? Number(d.record.MOBILE_ID)
+              : Number(d.record.MOBILE_SETUP_ID);
+          }
+        } catch (err) {
+          this.mobileRecordModal.error = err.message;
+        } finally {
+          this.mobileRecordModal.loading = false;
+        }
+      },
+
+      async saveMobileRecordModal() {
+        if (this.mobileRecordModal.saving || this.mobileRecordModal.loading) return;
+        this.mobileRecordModal.saving = true;
+        this.mobileRecordModal.error = '';
+        try {
+          const dataToSend = {
+            ...(this.mobileRecordModal.record || {}),
+            _hasSetTiskalnikov: Boolean(this.mobileRecordModal.extraCols?.hasSetTiskalnikov),
+            _hasKomanda: Boolean(this.mobileRecordModal.extraCols?.hasKomanda)
+          };
+          const r = await fetch('/nastavitve/api/mobile-record/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              sourceId: this.selectedSourceId,
+              origId: this.mobileRecordModal.origId,
+              isNew: this.mobileRecordModal.isNew,
+              data: dataToSend
+            })
+          });
+          const d = await r.json();
+          if (!r.ok || !d.ok) throw new Error(d.error || 'Shranjevanje ni uspelo.');
+
+          this.mobileRecordModal.open = false;
+          // Osveži seznam profilov in izberi shranjeni ID
+          try {
+            const pr = await fetch('/nastavitve/api/profiles?sourceId=' + encodeURIComponent(this.selectedSourceId));
+            const pd = await pr.json();
+            if (pd.ok && Array.isArray(pd.profiles) && pd.profiles.length > 0) {
+              this.profiles = pd.profiles;
+              this.selectedProfileId = d.id;
+            }
+          } catch (_) {}
+
+          await this.loadParameters();
+          if (this.isMobiniSource && this.viewMode === 'json') {
+            await this.loadRawMobiniJson();
+          }
+          if (window.uiNotify) {
+            window.uiNotify(d.summary || 'Zapis uspešno shranjen.', 'success');
+          }
+        } catch (err) {
+          this.mobileRecordModal.error = err.message;
+        } finally {
+          this.mobileRecordModal.saving = false;
+        }
+      },
+
+      openMobileRefF2(kind, idField, nameField, returnFocusEl) {
+        if (typeof window.rosOpenF2Lookup !== 'function') return;
+        const titles = {
+          strm: 'F2 Iskanje stroškovnega mesta (STR_MESTO)',
+          firma: 'F2 Iskanje firme (FIRME)',
+          'mobile-setup': 'F2 Iskanje prodajnega mesta (MOBILE_SETUP)',
+          'pos-printer': 'F2 Iskanje POS tiskalnika (POSPRINTER)'
+        };
+        const columnsByKind = {
+          strm: [
+            { key: 'ID', label: 'STRM ID', width: 'w-24', mono: true },
+            { key: 'NAZIV', label: 'Naziv stroškovnega mesta' },
+            { key: 'EXTRA', label: 'Mesto', width: 'w-36' }
+          ],
+          firma: [
+            { key: 'ID', label: 'Firma', width: 'w-28', mono: true },
+            { key: 'NAZIV', label: 'Naziv firme' },
+            { key: 'EXTRA', label: 'Mesto', width: 'w-36' }
+          ],
+          'mobile-setup': [
+            { key: 'ID', label: 'PM ID', width: 'w-24', mono: true },
+            { key: 'NAZIV', label: 'Naziv prodajnega mesta' },
+            { key: 'EXTRA', label: 'Firma', width: 'w-28', mono: true }
+          ],
+          'pos-printer': [
+            { key: 'ID', label: 'Tiskalnik ID', width: 'w-28', mono: true },
+            { key: 'NAZIV', label: 'Lokacija tiskalnika' },
+            { key: 'EXTRA', label: 'Opomba', width: 'w-44' }
+          ]
+        };
+        const self = this;
+        window.rosOpenF2Lookup({
+          type: kind,
+          title: titles[kind] || 'F2 Iskanje',
+          url: '/nastavitve/api/mobile-lookup?sourceId=' + encodeURIComponent(this.selectedSourceId) + '&kind=' + encodeURIComponent(kind),
+          columns: columnsByKind[kind],
+          returnFocusEl: returnFocusEl || null,
+          onSelect(item) {
+            if (!item || !self.mobileRecordModal?.record) return;
+            self.mobileRecordModal.record[idField] = item.ID ?? '';
+            if (nameField) {
+              self.mobileRecordModal.record[nameField] = item.NAZIV ?? '';
+            }
+          }
+        });
       },
 
       async runDiscovery() {

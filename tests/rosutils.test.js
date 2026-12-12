@@ -34,7 +34,9 @@ const {
   applyParameterUpdate,
   previewRawMobiniJson,
   saveRawMobiniJson,
-  listSources
+  listSources,
+  readMobileRecord,
+  saveMobileRecord
 } = require('../src/services/iniSourcesService');
 const {
   listSavedQueries,
@@ -500,4 +502,109 @@ test('6. Legacy XOR prijava (Btrieve + Zrinski, CP1250 in HEX FNovaPrijava) ter 
     await authService.verifyOsebjePassword('JOZE', 'test123', { BGESLO: '', GESLO: zrinskiHex }, true),
     false
   );
+});
+
+test('7. MOBILE in MOBILE_SETUP urejanje ostalih polj (poleg MOBINI) ne prepiše MOBINI CLOB-a', async () => {
+  const mobileRows = [
+    {
+      MOBILE_ID: 6,
+      NAZIV: 'Marjan PC home',
+      MOBILE_SETUP_ID: 1,
+      POSPRINTER_ID: 10,
+      OPOMBA: 'Testna blagajna',
+      AKTIVNOST: 'A',
+      KOMANDA: '',
+      MOBINI: '{"mobini":[{"naziv":"AI_ENABLED","vrednost":"D","opis":""}]}',
+      SETUP_NAZIV: 'Kavarna Center',
+      PRINTER_NAZIV: 'Šank tiskalnik'
+    }
+  ];
+  const setupRows = [
+    {
+      MOBILE_SETUP_ID: 1,
+      NAZIV: 'Kavarna Center',
+      TOCILNICA_ID: 100,
+      KUHINJA_ID: 200,
+      TIPKE_POS_ID: 100,
+      F_POS_ID: 1,
+      F_POSLOVNI_PROSTOR_ID: 1,
+      FISKALIZACIJA: 1,
+      FIRMA: '01',
+      DAVCNA_ZAFURS: '12345678',
+      ZOI_LOKALNO: 'D',
+      SET_TISKALNIKOV: 1,
+      POPUST99: 'D',
+      POPUSTIZPIS: 'D',
+      MOBINI: '{"mobini":[{"naziv":"CENA2VIKEND","vrednost":"D","opis":""}]}',
+      TOCILNICA_NAZIV: 'Točilnica 1',
+      KUHINJA_NAZIV: 'Kuhinja 1',
+      TIPKE_POS_NAZIV: 'Tipke 1',
+      FIRMA_NAZIV: 'Podjetje d.o.o.'
+    }
+  ];
+  const executedSqls = [];
+
+  dbManager.setMockAdapter({
+    dbType: 'ORACLE',
+    async execute(sql, binds = {}) {
+      const up = String(sql).trim().toUpperCase();
+      executedSqls.push({ sql: String(sql), binds });
+      if (up.startsWith('SELECT')) {
+        if (up.includes('MAX(MOBILE_ID)')) return { rows: [{ MAXID: 6 }] };
+        if (up.includes('MAX(MOBILE_SETUP_ID)')) return { rows: [{ MAXID: 1 }] };
+        if (up.includes('FROM MOBILE M') || up.includes('FROM MOBILE WHERE')) {
+          return { rows: mobileRows.filter((r) => Number(r.MOBILE_ID) === Number(binds.id ?? binds.origId)) };
+        }
+        if (up.includes('FROM MOBILE_SETUP MS') || up.includes('FROM MOBILE_SETUP WHERE')) {
+          return { rows: setupRows.filter((r) => Number(r.MOBILE_SETUP_ID) === Number(binds.id ?? binds.origId)) };
+        }
+        return { rows: [] };
+      }
+      return { rowsAffected: 1 };
+    }
+  });
+
+  try {
+    // 1. Preberi in posodobi MOBILE zapis
+    const mobRead = await readMobileRecord({ sourceId: 'kasa_mobile_naprave_mobini', profileId: 6 });
+    assert.equal(mobRead.ok, true);
+    assert.equal(mobRead.kind, 'MOBILE');
+    assert.equal(mobRead.record.NAZIV, 'Marjan PC home');
+    assert.equal(mobRead.extraCols.hasKomanda, true);
+
+    const mobSave = await saveMobileRecord({
+      sourceId: 'kasa_mobile_naprave_mobini',
+      origId: 6,
+      isNew: false,
+      data: { ...mobRead.record, NAZIV: 'Marjan PC home 2', KOMANDA: 'RELOAD', _hasKomanda: true },
+      osebaId: 9999
+    });
+    assert.equal(mobSave.ok, true);
+    const mobUpdateSql = executedSqls.find((x) => x.sql.includes('UPDATE MOBILE'));
+    assert.ok(mobUpdateSql, 'Pričakovan UPDATE MOBILE');
+    assert.equal(mobUpdateSql.sql.includes('MOBINI'), false, 'UPDATE MOBILE ne sme prepisati CLOB stolpca MOBINI');
+    assert.equal(mobUpdateSql.binds.KOMANDA, 'RELOAD');
+
+    // 2. Preberi in posodobi MOBILE_SETUP zapis
+    const msRead = await readMobileRecord({ sourceId: 'kasa_mobile_setup_mobini', profileId: 1 });
+    assert.equal(msRead.ok, true);
+    assert.equal(msRead.kind, 'MOBILE_SETUP');
+    assert.equal(msRead.record.TOCILNICA_NAZIV, 'Točilnica 1');
+    assert.equal(msRead.extraCols.hasSetTiskalnikov, true);
+
+    const msSave = await saveMobileRecord({
+      sourceId: 'kasa_mobile_setup_mobini',
+      origId: 1,
+      isNew: false,
+      data: { ...msRead.record, NAZIVPODJETJA: 'Nova Kavarna d.o.o.', SET_TISKALNIKOV: 2, _hasSetTiskalnikov: true },
+      osebaId: 9999
+    });
+    assert.equal(msSave.ok, true);
+    const msUpdateSql = executedSqls.find((x) => x.sql.includes('UPDATE MOBILE_SETUP'));
+    assert.ok(msUpdateSql, 'Pričakovan UPDATE MOBILE_SETUP');
+    assert.equal(msUpdateSql.sql.includes('MOBINI'), false, 'UPDATE MOBILE_SETUP ne sme prepisati CLOB stolpca MOBINI');
+    assert.equal(msUpdateSql.binds.SET_TISKALNIKOV, 2);
+  } finally {
+    dbManager.setMockAdapter(null);
+  }
 });

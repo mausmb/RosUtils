@@ -16,7 +16,10 @@ const {
   readRawMobiniJson,
   previewRawMobiniJson,
   saveRawMobiniJson,
-  discoverIniTablesOnAlias
+  discoverIniTablesOnAlias,
+  readMobileRecord,
+  saveMobileRecord,
+  lookupMobileRefs
 } = require('../services/iniSourcesService');
 
 const router = express.Router();
@@ -140,6 +143,42 @@ router.post('/api/mobini-json/save', async (req, res) => {
     return res.json(result);
   } catch (err) {
     return res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+router.get('/api/mobile-record', async (req, res) => {
+  try {
+    const result = await readMobileRecord({
+      sourceId: req.query.sourceId,
+      profileId: req.query.profileId !== undefined && req.query.profileId !== '' ? Number(req.query.profileId) : null,
+      isNew: req.query.isNew === '1'
+    });
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+router.post('/api/mobile-record/save', async (req, res) => {
+  try {
+    const osebaId = req.session?.user?.osebaId || req.session?.user?.id || 0;
+    const result = await saveMobileRecord({ ...(req.body || {}), osebaId });
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
+router.get('/api/mobile-lookup', async (req, res) => {
+  try {
+    const items = await lookupMobileRefs({
+      sourceId: req.query.sourceId,
+      kind: req.query.kind,
+      q: req.query.q || ''
+    });
+    return res.json({ ok: true, items });
+  } catch (err) {
+    return res.status(400).json({ ok: false, error: err.message, items: [] });
   }
 });
 
