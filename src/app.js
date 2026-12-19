@@ -230,6 +230,16 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
     ],
     flows: []
   };
+  const rosUtilsTutorialDocsDirs = [path.resolve(__dirname, '..', 'docs', 'navodila', 'rosutils')];
+  const rosUtilsWizard = rosAiAssistant.createAiWizardEngine(rosUtilsWizardConfig);
+  const allRosUtilsTools = [
+    ...tools,
+    ...rosAiAssistant.createTutorialAiTools({
+      docsDirs: rosUtilsTutorialDocsDirs,
+      appName: 'RosUtils AI & Diagnostika',
+      matchScreenFn: rosUtilsWizard.matchScreen
+    })
+  ];
   const requireRosUtilsAdmin = (req, res, next) => {
     const u = req.session?.user;
     if (u && (u.isAdmin || u.isXXL)) return next();
@@ -245,7 +255,8 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
       db: getRoleAliases().authDbAlias || 'DBRECEPC',
       systemPrompt: () => buildRosUtilsSystemPrompt(),
       wizardConfig: rosUtilsWizardConfig,
-      getTools: () => tools
+      tutorialDocsDirs: rosUtilsTutorialDocsDirs,
+      getTools: () => allRosUtilsTools
     })
   );
 
@@ -256,7 +267,9 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
       defaultEnabled: true,
       getConfig: () => getEffectiveRosUtilsConfig(),
       systemPrompt: () => rosAiAssistant.aiRulesService.resolveSystemPrompt('ROSUTILS', buildRosUtilsSystemPrompt()),
-      getTools: () => tools,
+      formatScreenContext: rosUtilsWizard.formatScreenContext,
+      tutorialDocsDirs: rosUtilsTutorialDocsDirs,
+      getTools: () => allRosUtilsTools,
       logTurn: async ({ user, inputType, prompt, toolLogs }) => {
         const toolSummary = toolLogs.map((t) => t.name).join(',');
         await kronologijaService.logKronologija({
@@ -264,6 +277,14 @@ function createApp({ skipConfigInit = false, sessionDir = null, onActivity = nul
           opis: `RosUtils AI [${inputType}] ${toolSummary ? '(' + toolSummary + ') ' : ''}${String(prompt || '').slice(0, 140)}`,
           level: 1
         }).catch(() => {});
+      },
+      enableDecisionRouter: true,
+      decisionIntents: {
+        ini_lookup: 'Pregled ali iskanje nastavitev v INI tabelah (*INI, MOBINI)',
+        kronologija_search: 'Iskanje in analiza zapisov kronologije, napak ali aktivnosti uporabnikov',
+        sql_readonly: 'Sestavljanje ali analiza read-only SQL diagnostičnih poizvedb',
+        diagnostics: 'Diagnostika Oracle/MS SQL povezav, TNS nastavitev, pravic ali sistemskega stanja',
+        out_of_scope: 'Nepovezana tema, nevarni zapisovalni ukazi ali poskus zlorabe'
       }
     })
   );

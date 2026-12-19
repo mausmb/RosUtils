@@ -6,7 +6,7 @@ git config --global credential.helper manager >nul 2>&1
 chcp 65001 >nul
 title RosUtils - Git Commit in Push
 
-set "REPO_URL=https://github.com/mausmb/RosUtils.git"
+set "REPO_URL=https://github.com/ros-d-o-o/RosUtils.git"
 set "BRANCH=main"
 
 if not exist ".git" (
